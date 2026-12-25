@@ -83,6 +83,23 @@ class SettingsActivity : Activity() {
                 ),
             )
         }
+        addToggleRow(
+            title = getString(R.string.setting_audio_enhance),
+            subtitle = getString(
+                if (AudioEnhancement.isAnyAvailable()) R.string.setting_audio_enhance_desc
+                else R.string.setting_audio_enhance_unavailable
+            ),
+            checked = SahlUi.enhancePref(this),
+        ) { checked ->
+            SahlUi.setEnhancePref(this, checked)
+        }
+        addToggleRow(
+            title = getString(R.string.skip_silence),
+            subtitle = getString(R.string.setting_skip_silence_desc),
+            checked = SahlUi.skipSilencePref(this),
+        ) { checked ->
+            SahlUi.setSkipSilencePref(this, checked)
+        }
 
         // Appearance & Language
         addSectionTitle(getString(R.string.section_appearance))
@@ -218,7 +235,7 @@ class SettingsActivity : Activity() {
         })
     }
 
-    private fun addToggleRow(title: String, checked: Boolean, onToggle: (Boolean) -> Unit) {
+    private fun addToggleRow(title: String, subtitle: String? = null, checked: Boolean, onToggle: (Boolean) -> Unit) {
         val r = SahlUi.dp(this, 16)
         val toggle = SahlToggleView(this).apply {
             applyPalette(p)
@@ -235,7 +252,14 @@ class SettingsActivity : Activity() {
                 onToggle(toggle.checked)
             }
         }
-        row.addView(SahlUi.label(this, title, p, 15f, bold = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+        val textCol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        textCol.addView(SahlUi.label(this, title, p, 15f, bold = true))
+        if (!subtitle.isNullOrBlank()) {
+            textCol.addView(SahlUi.label(this, subtitle, p, 12f, color = p.muted), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+                topMargin = SahlUi.dp(this@SettingsActivity, 2)
+            })
+        }
+        row.addView(textCol, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
             marginEnd = SahlUi.dp(this@SettingsActivity, 12)
         })
         row.addView(toggle)

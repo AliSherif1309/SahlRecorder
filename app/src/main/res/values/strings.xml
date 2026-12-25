@@ -117,4 +117,60 @@
     <string name="open_release_page">Open release page</string>
     <string name="version_label">Sahl Recorder v%1$s</string>
     <string name="offline_note">Fully offline · Ad-free · Pure platform Android</string>
+
+    <!-- Categories, Starred & Notes -->
+    <string name="filter_all">All</string>
+    <string name="filter_starred">Starred</string>
+    <string name="category_choose">Category</string>
+    <string name="category_none">General</string>
+    <string name="category_work">Work</string>
+    <string name="category_meetings">Meetings</string>
+    <string name="category_personal">Personal</string>
+    <string name="action_star">Star</string>
+    <string name="action_unstar">Remove star</string>
+    <string name="notes_section">Notes</string>
+    <string name="notes_empty_hint">Tap to attach a short note to this recording…</string>
+    <string name="notes_input_hint">Write a note about this recording</string>
+    <string name="send_to_sahlnotes">Send to SahlNotes</string>
+
+    <!-- Lossless Audio Trimmer -->
+    <string name="trim_action">Trim recording</string>
+    <string name="trim_title">Trim audio</string>
+    <string name="trim_subtitle">Drag the emerald &amp; gold handles to cut losslessly — no re-encoding.</string>
+    <string name="trim_start_label">Start</string>
+    <string name="trim_duration_label">Duration</string>
+    <string name="trim_end_label">End</string>
+    <string name="trim_preview">Preview selection</string>
+    <string name="trim_bookmarks_kept">%1$s of %2$s bookmarks kept</string>
+    <string name="trim_save_copy">Save as copy</string>
+    <string name="trim_replace_original">Replace original</string>
+    <string name="trim_replace_confirm_title">Replace original?</string>
+    <string name="trim_replace_confirm_body">Parts outside your selection will be permanently removed and bookmarks will shift automatically.</string>
+    <string name="trim_copy_title">%1$s (Trimmed)</string>
+    <string name="trim_too_short">Selection is too short to trim</string>
+    <string name="trim_no_change">Move the handles to trim part of the recording</string>
+    <string name="trim_in_progress">Trimming losslessly…</string>
+    <string name="trim_done">Recording trimmed</string>
+    <string name="trim_copy_saved">Trimmed copy saved</string>
+    <string name="trim_failed">Could not trim this recording</string>
+    <string name="trim_auto_silence">Auto-trim edges</string>
+    <string name="trim_auto_silence_none">No leading or trailing silence detected</string>
+
+    <!-- Audio Enhancement & Smart Playback -->
+    <string name="setting_audio_enhance">Noise suppression &amp; auto-gain</string>
+    <string name="setting_audio_enhance_desc">Uses built-in device DSP filters for clearer voice</string>
+    <string name="setting_audio_enhance_unavailable">Not reported on this device — uses voice mic profile</string>
+    <string name="skip_silence">Skip silence</string>
+    <string name="setting_skip_silence_desc">Automatically jumps past quiet pauses during playback</string>
+    <string name="ab_loop_idle">A–B</string>
+    <string name="ab_loop_set_b">Set B</string>
+
+    <!-- Quick Settings Tile & Home Widget -->
+    <string name="tile_label_idle">Record</string>
+    <string name="tile_subtitle_idle">Sahl Recorder</string>
+    <string name="tile_label_recording">Recording</string>
+    <string name="widget_label">Quick Record</string>
+    <string name="widget_desc">1-tap start or stop audio recording</string>
+    <string name="widget_tap_record">Tap to record</string>
+    <string name="widget_tap_stop">Tap to stop</string>
 </resources>

@@ -87,6 +87,27 @@ object RecordingStore {
         return item.copy(meta = updated)
     }
 
+    fun updateCategory(context: Context, fileName: String, category: RecordingCategory): RecordingItem? {
+        val item = getRecording(context, fileName) ?: return null
+        val updated = item.meta.copy(category = category)
+        saveMeta(context, updated)
+        return item.copy(meta = updated)
+    }
+
+    fun toggleStarred(context: Context, fileName: String): RecordingItem? {
+        val item = getRecording(context, fileName) ?: return null
+        val updated = item.meta.copy(starred = !item.meta.starred)
+        saveMeta(context, updated)
+        return item.copy(meta = updated)
+    }
+
+    fun updateNote(context: Context, fileName: String, note: String): RecordingItem? {
+        val item = getRecording(context, fileName) ?: return null
+        val updated = item.meta.copy(note = note.trim().take(2000))
+        saveMeta(context, updated)
+        return item.copy(meta = updated)
+    }
+
     fun delete(context: Context, fileName: String): Boolean {
         val audio = audioFile(context, fileName)
         val meta = metaFile(context, fileName)

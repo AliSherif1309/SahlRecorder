@@ -117,4 +117,60 @@
     <string name="open_release_page">فتح صفحة الإصدار</string>
     <string name="version_label">سهل للتسجيل v%1$s</string>
     <string name="offline_note">يعمل دون إنترنت · خالٍ من الإعلانات · أندرويد نقي</string>
+
+    <!-- Categories, Starred & Notes -->
+    <string name="filter_all">الكل</string>
+    <string name="filter_starred">المميزة</string>
+    <string name="category_choose">التصنيف</string>
+    <string name="category_none">عام</string>
+    <string name="category_work">عمل</string>
+    <string name="category_meetings">اجتماعات</string>
+    <string name="category_personal">شخصي</string>
+    <string name="action_star">تمييز بنجمة</string>
+    <string name="action_unstar">إزالة النجمة</string>
+    <string name="notes_section">الملاحظات</string>
+    <string name="notes_empty_hint">اضغط لإرفاق ملاحظة قصيرة مع هذا التسجيل…</string>
+    <string name="notes_input_hint">اكتب ملاحظة حول هذا التسجيل</string>
+    <string name="send_to_sahlnotes">إرسال إلى سهل ملاحظات</string>
+
+    <!-- Lossless Audio Trimmer -->
+    <string name="trim_action">قص التسجيل</string>
+    <string name="trim_title">قص الصوت</string>
+    <string name="trim_subtitle">اسحب المقبض الزمردي والذهبي للقص بدون فقدان للجودة وبدون إعادة ترميز.</string>
+    <string name="trim_start_label">البداية</string>
+    <string name="trim_duration_label">المدة</string>
+    <string name="trim_end_label">النهاية</string>
+    <string name="trim_preview">معاينة المقطع</string>
+    <string name="trim_bookmarks_kept">سيُحتفظ بـ %1$s من %2$s علامات</string>
+    <string name="trim_save_copy">حفظ كنسخة</string>
+    <string name="trim_replace_original">استبدال الأصل</string>
+    <string name="trim_replace_confirm_title">استبدال التسجيل الأصلي؟</string>
+    <string name="trim_replace_confirm_body">سيتم حذف الأجزاء خارج التحديد نهائياً وإزاحة العلامات الزمنية تلقائياً.</string>
+    <string name="trim_copy_title">%1$s (مقصوص)</string>
+    <string name="trim_too_short">المقطع المحدد قصير جداً للقص</string>
+    <string name="trim_no_change">حرّك المقبضين لقص جزء من التسجيل</string>
+    <string name="trim_in_progress">جارٍ القص بدون فقدان جودة…</string>
+    <string name="trim_done">تم قص التسجيل</string>
+    <string name="trim_copy_saved">تم حفظ النسخة المقصوصة</string>
+    <string name="trim_failed">تعذر قص هذا التسجيل</string>
+    <string name="trim_auto_silence">قص الصمت التلقائي</string>
+    <string name="trim_auto_silence_none">لا يوجد صمت في بداية أو نهاية التسجيل</string>
+
+    <!-- Audio Enhancement & Smart Playback -->
+    <string name="setting_audio_enhance">عزل الضوضاء وضبط الصوت تلقائياً</string>
+    <string name="setting_audio_enhance_desc">يستخدم مرشحات الجهاز المدمجة لوضوح الصوت</string>
+    <string name="setting_audio_enhance_unavailable">غير مُعلن على هذا الجهاز — يُستخدم وضع الصوت</string>
+    <string name="skip_silence">تخطي الصمت</string>
+    <string name="setting_skip_silence_desc">يتجاوز فترات الهدوء تلقائياً أثناء التشغيل</string>
+    <string name="ab_loop_idle">A–B</string>
+    <string name="ab_loop_set_b">تحديد B</string>
+
+    <!-- Quick Settings Tile & Home Widget -->
+    <string name="tile_label_idle">تسجيل</string>
+    <string name="tile_subtitle_idle">سهل للتسجيل</string>
+    <string name="tile_label_recording">جارٍ التسجيل</string>
+    <string name="widget_label">تسجيل سريع</string>
+    <string name="widget_desc">بدء أو إيقاف التسجيل بلمسة واحدة</string>
+    <string name="widget_tap_record">اضغط للتسجيل</string>
+    <string name="widget_tap_stop">اضغط للإيقاف</string>
 </resources>

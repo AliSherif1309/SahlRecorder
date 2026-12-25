@@ -38,6 +38,28 @@ data class RecordingBookmark(
     val createdAtMs: Long = System.currentTimeMillis(),
 )
 
+/** Recording category for Library organization & filtering. */
+enum class RecordingCategory {
+    NONE,
+    WORK,
+    MEETINGS,
+    PERSONAL;
+
+    companion object {
+        fun fromName(name: String?): RecordingCategory =
+            entries.firstOrNull { it.name == name } ?: NONE
+    }
+}
+
+/** Library filter chip selection. */
+enum class RecordingFilter {
+    ALL,
+    STARRED,
+    WORK,
+    MEETINGS,
+    PERSONAL;
+}
+
 /** Sidecar JSON metadata stored next to each .m4a recording. */
 data class RecordingMeta(
     val id: String,
@@ -49,6 +71,9 @@ data class RecordingMeta(
     val sampleRateHz: Int = RecordingQuality.HIGH.sampleRateHz,
     val bookmarks: List<RecordingBookmark> = emptyList(),
     val peaks: List<Float> = emptyList(),
+    val category: RecordingCategory = RecordingCategory.NONE,
+    val starred: Boolean = false,
+    val note: String = "",
 )
 
 /** Combined metadata + file info displayed in Library & Player. */
@@ -221,13 +246,198 @@ object PlaybackSpeedHelper {
 }
 
 object SearchFilter {
-    fun filter(items: List<RecordingItem>, query: String): List<RecordingItem> {
+    fun filter(
+        items: List<RecordingItem>,
+        query: String,
+        filter: RecordingFilter = RecordingFilter.ALL,
+    ): List<RecordingItem> {
+        val byCategory = when (filter) {
+            RecordingFilter.ALL -> items
+            RecordingFilter.STARRED -> items.filter { it.meta.starred }
+            RecordingFilter.WORK -> items.filter { it.meta.category == RecordingCategory.WORK }
+            RecordingFilter.MEETINGS -> items.filter { it.meta.category == RecordingCategory.MEETINGS }
+            RecordingFilter.PERSONAL -> items.filter { it.meta.category == RecordingCategory.PERSONAL }
+        }
         val q = query.trim().lowercase(Locale.getDefault())
-        if (q.isEmpty()) return items
-        return items.filter { item ->
+        if (q.isEmpty()) return byCategory
+        return byCategory.filter { item ->
             item.meta.title.lowercase(Locale.getDefault()).contains(q) ||
+                item.meta.note.lowercase(Locale.getDefault()).contains(q) ||
                 item.meta.bookmarks.any { it.label.lowercase(Locale.getDefault()).contains(q) }
         }
+    }
+}
+
+/** Pure-JVM validation, bookmark shifting, and waveform slicing for lossless audio trimming. */
+object TrimRangeValidator {
+    const val MIN_TRIM_DURATION_MS = 500L
+
+    data class TrimRange(val startMs: Long, val endMs: Long) {
+        val durationMs: Long get() = (endMs - startMs).coerceAtLeast(0L)
+    }
+
+    /** Clamps and validates requested trim bounds against total recording duration. */
+    fun validate(startMs: Long, endMs: Long, totalDurationMs: Long): TrimRange? {
+        if (totalDurationMs < MIN_TRIM_DURATION_MS) return null
+        val s = startMs.coerceIn(0L, totalDurationMs)
+        val e = endMs.coerceIn(0L, totalDurationMs)
+        if (e - s < MIN_TRIM_DURATION_MS) return null
+        return TrimRange(s, e)
+    }
+
+    /** Returns true when the trim range meaningfully cuts the recording. */
+    fun isMeaningfulCut(startMs: Long, endMs: Long, totalDurationMs: Long): Boolean {
+        val range = validate(startMs, endMs, totalDurationMs) ?: return false
+        return range.startMs > 50L || (totalDurationMs - range.endMs) > 50L
+    }
+
+    /** Shifts bookmarks inside [startMs, endMs] relative to startMs, dropping cut bookmarks. */
+    fun shiftBookmarksAfterTrim(
+        bookmarks: List<RecordingBookmark>,
+        startMs: Long,
+        endMs: Long,
+    ): List<RecordingBookmark> = BookmarkHelper.sort(
+        bookmarks
+            .filter { it.positionMs in startMs..endMs }
+            .map { it.copy(positionMs = (it.positionMs - startMs).coerceAtLeast(0L)) }
+    )
+
+    /** Slices waveform peaks proportionally to [startMs, endMs] and resamples to targetCount bars. */
+    fun slicePeaksForTrim(
+        peaks: List<Float>,
+        startMs: Long,
+        endMs: Long,
+        totalDurationMs: Long,
+        targetCount: Int = 72,
+    ): List<Float> {
+        if (peaks.isEmpty() || totalDurationMs <= 0L || endMs <= startMs) {
+            return MetadataCodec.downsamplePeaks(emptyList(), targetCount)
+        }
+        val startFrac = (startMs.toDouble() / totalDurationMs).coerceIn(0.0, 1.0)
+        val endFrac = (endMs.toDouble() / totalDurationMs).coerceIn(startFrac, 1.0)
+        val startIdx = (startFrac * peaks.size).toInt().coerceIn(0, peaks.lastIndex)
+        val endIdx = kotlin.math.ceil(endFrac * peaks.size).toInt().coerceIn(startIdx + 1, peaks.size)
+        return MetadataCodec.downsamplePeaks(peaks.subList(startIdx, endIdx), targetCount)
+    }
+}
+
+/** Pure-JVM silence detector for smart playback skipping using the recording's amplitude envelope. */
+object SilenceSkipper {
+    const val DEFAULT_THRESHOLD = 0.14f
+    const val DEFAULT_MIN_SPAN_MS = 1200L
+
+    data class Span(val startMs: Long, val endMs: Long)
+
+    fun findSilentSpans(
+        peaks: List<Float>,
+        durationMs: Long,
+        threshold: Float = DEFAULT_THRESHOLD,
+        minSpanMs: Long = DEFAULT_MIN_SPAN_MS,
+    ): List<Span> {
+        if (peaks.isEmpty() || durationMs <= 0L) return emptyList()
+        val barMs = durationMs.toDouble() / peaks.size
+        val spans = mutableListOf<Span>()
+        var runStart = -1
+        for (i in peaks.indices) {
+            if (peaks[i] <= threshold) {
+                if (runStart < 0) runStart = i
+            } else if (runStart >= 0) {
+                val startMs = (runStart * barMs).toLong()
+                val endMs = (i * barMs).toLong()
+                if (endMs - startMs >= minSpanMs) {
+                    spans.add(Span(startMs, endMs))
+                }
+                runStart = -1
+            }
+        }
+        if (runStart >= 0) {
+            val startMs = (runStart * barMs).toLong()
+            if (durationMs - startMs >= minSpanMs) {
+                spans.add(Span(startMs, durationMs))
+            }
+        }
+        return spans
+    }
+
+    /** If [positionMs] falls inside a silent span, returns the end timestamp to jump to (keeping tiny tail buffer). */
+    fun skipTargetMs(positionMs: Long, spans: List<Span>, leadBufferMs: Long = 120L): Long? {
+        for (span in spans) {
+            if (positionMs in span.startMs until (span.endMs - leadBufferMs)) {
+                return (span.endMs - leadBufferMs).coerceAtLeast(span.startMs)
+            }
+        }
+        return null
+    }
+
+    /** Returns trimmed [startMs, endMs] spanning the first to last audible peak (for 1-tap auto-trim silence). */
+    fun speechBoundsMs(
+        peaks: List<Float>,
+        durationMs: Long,
+        threshold: Float = DEFAULT_THRESHOLD,
+        padMs: Long = 200L,
+    ): TrimRangeValidator.TrimRange? {
+        if (peaks.isEmpty() || durationMs < TrimRangeValidator.MIN_TRIM_DURATION_MS) return null
+        val first = peaks.indexOfFirst { it > threshold }
+        val last = peaks.indexOfLast { it > threshold }
+        if (first < 0 || last < first) return null
+        val barMs = durationMs.toDouble() / peaks.size
+        val startMs = ((first * barMs).toLong() - padMs).coerceAtLeast(0L)
+        val endMs = (((last + 1) * barMs).toLong() + padMs).coerceAtMost(durationMs)
+        return TrimRangeValidator.validate(startMs, endMs, durationMs)
+    }
+}
+
+/** Pure-JVM A-B loop state helper for studying and transcription. */
+data class AbLoopState(
+    val startMs: Long? = null,
+    val endMs: Long? = null,
+) {
+    val isActive: Boolean get() = startMs != null && endMs != null && endMs > startMs
+
+    fun tapAt(positionMs: Long, durationMs: Long): AbLoopState {
+        val pos = positionMs.coerceIn(0L, durationMs.coerceAtLeast(0L))
+        return when {
+            startMs == null -> AbLoopState(startMs = pos, endMs = null)
+            endMs == null -> {
+                if (pos > startMs + 300L) AbLoopState(startMs = startMs, endMs = pos)
+                else AbLoopState(startMs = null, endMs = null)
+            }
+            else -> AbLoopState(startMs = null, endMs = null)
+        }
+    }
+
+    fun shouldJumpToStart(positionMs: Long): Boolean =
+        isActive && positionMs >= endMs!!
+}
+
+/** Pure-JVM text formatter for sharing a recording's note & timestamped bookmarks to SahlNotes. */
+object ShareFormatter {
+    fun buildNoteText(
+        meta: RecordingMeta,
+        categoryLabel: String?,
+        noteHeader: String,
+        bookmarksHeader: String,
+        durationLabel: String,
+        style: NumeralStyle = NumeralStyle.WESTERN,
+    ): String {
+        val sb = StringBuilder()
+        sb.append(meta.title)
+        sb.append('\n')
+        sb.append(durationLabel).append(": ").append(TimeFormatter.formatDuration(meta.durationMs, style))
+        if (!categoryLabel.isNullOrBlank()) {
+            sb.append(" · ").append(categoryLabel)
+        }
+        if (meta.note.isNotBlank()) {
+            sb.append("\n\n").append(noteHeader).append('\n').append(meta.note.trim())
+        }
+        if (meta.bookmarks.isNotEmpty()) {
+            sb.append("\n\n").append(bookmarksHeader).append('\n')
+            for (b in BookmarkHelper.sort(meta.bookmarks)) {
+                sb.append("- [").append(TimeFormatter.formatBookmark(b.positionMs, style)).append("] ")
+                sb.append(b.label.ifBlank { "—" }).append('\n')
+            }
+        }
+        return sb.toString().trim()
     }
 }
 
@@ -241,6 +451,9 @@ object MetadataCodec {
         root.put("durationMs", meta.durationMs.coerceAtLeast(0L))
         root.put("bitrateBps", meta.bitrateBps)
         root.put("sampleRateHz", meta.sampleRateHz)
+        root.put("category", meta.category.name)
+        root.put("starred", meta.starred)
+        root.put("note", meta.note)
 
         val bookmarksArr = JSONArray()
         for (b in BookmarkHelper.sort(meta.bookmarks)) {
@@ -270,6 +483,9 @@ object MetadataCodec {
         val durationMs = root.optLong("durationMs", 0L).coerceAtLeast(0L)
         val bitrateBps = root.optInt("bitrateBps", RecordingQuality.HIGH.bitrateBps)
         val sampleRateHz = root.optInt("sampleRateHz", RecordingQuality.HIGH.sampleRateHz)
+        val category = RecordingCategory.fromName(root.optString("category", RecordingCategory.NONE.name))
+        val starred = root.optBoolean("starred", false)
+        val note = root.optString("note", "")
 
         val bookmarks = mutableListOf<RecordingBookmark>()
         val bArr = root.optJSONArray("bookmarks")
@@ -302,6 +518,9 @@ object MetadataCodec {
             sampleRateHz = sampleRateHz,
             bookmarks = BookmarkHelper.sort(bookmarks),
             peaks = peaks,
+            category = category,
+            starred = starred,
+            note = note,
         )
     }.getOrNull()
 
