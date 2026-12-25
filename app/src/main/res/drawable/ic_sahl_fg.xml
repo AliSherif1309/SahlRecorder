@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Signature Gold Seal Frame -->
+    <path
+        android:pathData="M37,19h34a18,18 0,0 1,18 18v34a18,18 0,0 1,-18 18h-34a18,18 0,0 1,-18 -18v-34a18,18 0,0 1,18 -18z"
+        android:strokeWidth="2.4"
+        android:strokeAlpha="0.92"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="19"
+                android:startY="19"
+                android:endX="89"
+                android:endY="89">
+                <item android:offset="0.0" android:color="#F7D36A" />
+                <item android:offset="0.5" android:color="#E5BC54" />
+                <item android:offset="1.0" android:color="#B88922" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Top Jewel Dot -->
+    <path
+        android:pathData="M54,16.8a2.2,2.2 0,1 1,0 4.4a2.2,2.2 0,1 1,0 -4.4z"
+        android:fillColor="#F7D36A" />
+
+    <!-- Pearl-White Studio Microphone Capsule -->
+    <path
+        android:pathData="M54,32c4.4,0 8,3.6 8,8v11c0,4.4 -3.6,8 -8,8s-8,-3.6 -8,-8V40c0,-4.4 3.6,-8 8,-8z"
+        android:fillColor="#FFF8E7" />
+    <!-- Subtle Microphone Grille Lines -->
+    <path
+        android:pathData="M49.5,41h9M49.5,45.5h9M49.5,50h9"
+        android:strokeWidth="1.8"
+        android:strokeColor="#0E4E3E"
+        android:strokeLineCap="round"
+        android:strokeAlpha="0.45" />
+    <!-- Microphone Cradle Arc -->
+    <path
+        android:pathData="M41.5,50.5c0,7 5.6,12.5 12.5,12.5s12.5,-5.5 12.5,-12.5"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF8E7"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+    <!-- Microphone Stand Stem & Base -->
+    <path
+        android:pathData="M54,63v9M46,72h16"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF8E7"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+
+    <!-- Sahl Gold Sound-Wave Bars (Left) -->
+    <path
+        android:pathData="M34.5,45v11M29.5,48.5v4"
+        android:fillColor="#00000000"
+        android:strokeColor="#E5BC54"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round" />
+    <!-- Sahl Gold Sound-Wave Bars (Right) -->
+    <path
+        android:pathData="M73.5,45v11M78.5,48.5v4"
+        android:fillColor="#00000000"
+        android:strokeColor="#E5BC54"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round" />
+</vector>

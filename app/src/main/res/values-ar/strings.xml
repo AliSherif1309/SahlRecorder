@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سهل للتسجيل</string>
+    <string name="union_short_label">المسجل</string>
+
+    <!-- Navigation & common -->
+    <string name="tab_record">تسجيل</string>
+    <string name="tab_library">المكتبة</string>
+    <string name="settings">الإعدادات</string>
+    <string name="back">رجوع</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="done">تم</string>
+    <string name="close">إغلاق</string>
+    <string name="delete">حذف</string>
+    <string name="rename">إعادة تسمية</string>
+    <string name="share">مشاركة</string>
+    <string name="more">المزيد</string>
+    <string name="ok">حسناً</string>
+    <string name="search">بحث</string>
+
+    <!-- Recording status & controls -->
+    <string name="status_ready">جاهز للتسجيل</string>
+    <string name="status_recording">جارٍ التسجيل</string>
+    <string name="status_paused">متوقف مؤقتاً</string>
+    <string name="action_record">تسجيل</string>
+    <string name="action_pause">إيقاف مؤقت</string>
+    <string name="action_resume">متابعة</string>
+    <string name="action_stop">إيقاف</string>
+    <string name="action_mark">علامة</string>
+    <string name="record_hint">اضغط على الميكروفون لبدء التسجيل</string>
+    <string name="recording_saved">تم حفظ التسجيل</string>
+    <string name="recording_error">تعذر بدء التسجيل</string>
+    <string name="recording_too_short">التسجيل قصير جداً ولا يمكن حفظه</string>
+    <string name="bookmark_added">تمت إضافة علامة عند %1$s</string>
+    <string name="bookmark_default_label">علامة %1$s</string>
+    <string name="bookmark_label_hint">عنوان العلامة</string>
+    <string name="add_bookmark_title">إضافة علامة</string>
+    <string name="edit_bookmark_title">تعديل العلامة</string>
+    <string name="delete_bookmark">حذف العلامة</string>
+    <string name="active_bookmarks">العلامات (%1$s)</string>
+
+    <!-- Quality -->
+    <string name="quality_standard">قياسية</string>
+    <string name="quality_high">عالية</string>
+    <string name="quality_standard_desc">64 ك.ب/ث AAC · حجم أصغر</string>
+    <string name="quality_high_desc">128 ك.ب/ث AAC · نقاء استوديو</string>
+    <string name="quality_short_64">64k</string>
+    <string name="quality_short_128">128k</string>
+    <string name="bitrate_kbps">%1$s ك.ب/ث</string>
+
+    <!-- Notification -->
+    <string name="notif_channel_name">حالة التسجيل</string>
+    <string name="notif_channel_desc">عناصر التحكم في التسجيلات الصوتية النشطة</string>
+    <string name="notif_recording_title">سهل للتسجيل · جارٍ التسجيل</string>
+    <string name="notif_paused_title">سهل للتسجيل · متوقف مؤقتاً</string>
+
+    <!-- Permissions -->
+    <string name="perm_mic_title">صلاحية الميكروفون</string>
+    <string name="perm_mic_body">يحتاج سهل للتسجيل إلى صلاحية الميكروفون لتسجيل الصوت بجودة عالية دون اتصال بالإنترنت. تبقى تسجيلاتك على جهازك ولا تُشارك إلا باختيارك.</string>
+    <string name="perm_mic_grant">السماح بالميكروفون</string>
+    <string name="perm_mic_settings">فتح إعدادات التطبيق</string>
+
+    <!-- Library -->
+    <string name="library_search_hint">ابحث في التسجيلات أو العلامات…</string>
+    <string name="library_empty_title">لا توجد تسجيلات بعد</string>
+    <string name="library_empty_body">ستظهر تسجيلاتك الصوتية هنا مع التشغيل السريع والعلامات الزمنية.</string>
+    <string name="library_no_results">لا توجد نتائج مطابقة</string>
+    <string name="library_summary">%1$s تسجيلات · %2$s</string>
+    <string name="library_summary_one">تسجيل واحد · %1$s</string>
+    <string name="marks_count">%1$s علامات</string>
+    <string name="marks_count_one">علامة واحدة</string>
+    <string name="rename_title">إعادة تسمية التسجيل</string>
+    <string name="rename_hint">اسم التسجيل</string>
+    <string name="delete_title">حذف التسجيل؟</string>
+    <string name="delete_body">سيتم حذف \"%1$s\" مع جميع علاماته نهائياً من جهازك.</string>
+    <string name="deleted_toast">تم حذف التسجيل</string>
+    <string name="share_chooser">مشاركة التسجيل</string>
+    <string name="default_recording_title">تسجيل %1$s</string>
+
+    <!-- Player -->
+    <string name="player_title">التشغيل</string>
+    <string name="skip_back_10">ترجيع ١٠ ثوانٍ</string>
+    <string name="skip_forward_10">تقديم ١٠ ثوانٍ</string>
+    <string name="play">تشغيل</string>
+    <string name="playback_speed">السرعة</string>
+    <string name="bookmarks_section">العلامات الزمنية</string>
+    <string name="no_bookmarks">لا توجد علامات بعد. اضغط على + لإضافة علامة عند اللحظة الحالية.</string>
+    <string name="player_load_error">تعذر فتح هذا التسجيل</string>
+
+    <!-- Settings -->
+    <string name="section_recording">التسجيل</string>
+    <string name="section_appearance">المظهر واللغة</string>
+    <string name="section_updates">التحديثات</string>
+    <string name="setting_quality">جودة الصوت</string>
+    <string name="setting_numerals">شكل الأرقام</string>
+    <string name="numerals_western">غربية (123)</string>
+    <string name="numerals_arabic">عربية هندية (١٢٣)</string>
+    <string name="setting_language">اللغة</string>
+    <string name="lang_system">لغة النظام</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ar">العربية</string>
+    <string name="setting_theme">المظهر</string>
+    <string name="theme_dark">الزمردي الداكن</string>
+    <string name="theme_system">مظهر النظام</string>
+    <string name="theme_light">العاجي الفاتح</string>
+    <string name="setting_auto_update">التحقق من التحديثات تلقائياً</string>
+    <string name="setting_check_now">التحقق من التحديثات</string>
+    <string name="update_checking">جارٍ التحقق من التحديثات…</string>
+    <string name="update_up_to_date">لديك أحدث إصدار بالفعل</string>
+    <string name="update_available_title">تحديث متاح</string>
+    <string name="update_available_body">الإصدار %1$s جاهز للتنزيل والتثبيت.</string>
+    <string name="update_download">تنزيل</string>
+    <string name="update_downloading">جارٍ تنزيل التحديث… %1$s%%</string>
+    <string name="update_failed">تعذر التحقق من التحديثات</string>
+    <string name="update_download_failed">فشل التنزيل. يمكنك فتح صفحة الإصدار بدلاً من ذلك.</string>
+    <string name="open_release_page">فتح صفحة الإصدار</string>
+    <string name="version_label">سهل للتسجيل v%1$s</string>
+    <string name="offline_note">يعمل دون إنترنت · خالٍ من الإعلانات · أندرويد نقي</string>
+</resources>
