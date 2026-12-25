@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" width="900" height="240" role="img" aria-label="Sahl Recorder banner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#072A22"/>
+      <stop offset="55%" stop-color="#0B5D4B"/>
+      <stop offset="100%" stop-color="#136E56"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F7D36A"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#B88922"/>
+    </linearGradient>
+    <linearGradient id="sealGold" x1="19" y1="19" x2="89" y2="89" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7D36A"/>
+      <stop offset="50%" stop-color="#E5BC54"/>
+      <stop offset="100%" stop-color="#B88922"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="896" height="236" rx="24" fill="url(#bg)" stroke="url(#gold)" stroke-width="2.5"/>
+  <g>
+    <circle cx="775" cy="120" r="96" fill="none" stroke="#D4AF37" stroke-opacity="0.16" stroke-width="1.5"/>
+    <circle cx="775" cy="120" r="72" fill="none" stroke="#D4AF37" stroke-opacity="0.14" stroke-width="1.2"/>
+    <rect x="730" y="75" width="90" height="90" rx="22" fill="#072A22" fill-opacity="0.55"/>
+    <g transform="translate(715, 60) scale(1.111)">
+      <path d="M37,19h34a18,18 0,0 1,18 18v34a18,18 0,0 1,-18 18h-34a18,18 0,0 1,-18 -18v-34a18,18 0,0 1,18 -18z" fill="none" stroke="url(#sealGold)" stroke-width="2.4" stroke-opacity="0.95"/>
+      <path d="M54,16.8a2.2,2.2 0,1 1,0 4.4a2.2,2.2 0,1 1,0 -4.4z" fill="#F7D36A"/>
+      <path d="M54,32c4.4,0 8,3.6 8,8v11c0,4.4 -3.6,8 -8,8s-8,-3.6 -8,-8V40c0,-4.4 3.6,-8 8,-8z" fill="#FFF8E7"/>
+      <path d="M49.5,41h9M49.5,45.5h9M49.5,50h9" fill="none" stroke="#0E4E3E" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.45"/>
+      <path d="M41.5,50.5c0,7 5.6,12.5 12.5,12.5s12.5,-5.5 12.5,-12.5" fill="none" stroke="#FFF8E7" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M54,63v9M46,72h16" fill="none" stroke="#FFF8E7" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M34.5,45v11M29.5,48.5v4" fill="none" stroke="#E5BC54" stroke-width="3.0" stroke-linecap="round"/>
+      <path d="M73.5,45v11M78.5,48.5v4" fill="none" stroke="#E5BC54" stroke-width="3.0" stroke-linecap="round"/>
+    </g>
+  </g>
+  <rect x="52" y="42" width="154" height="26" rx="13" fill="#072A22" stroke="#D4AF37" stroke-width="1"/>
+  <text x="129" y="59" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="700" fill="#F5C84C">SAHL APPS FAMILY</text>
+  <text x="52" y="116" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="36" font-weight="800" fill="#FFFFFF">Sahl Recorder  ·  <tspan fill="#F5C84C">سهل للتسجيل</tspan></text>
+  <text x="52" y="158" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#DCE8E3">Calm, offline-first AAC/M4A voice recorder with live waveform,</text>
+  <text x="52" y="180" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#DCE8E3">timestamp bookmarks, and playback speed control in Arabic and English.</text>
+</svg>
