@@ -38,6 +38,7 @@ class MainActivity : Activity(), RecordingService.Listener {
     private var lastAppliedLang = ""
     private var lastAppliedNumerals = ""
     private var searchQuery = ""
+    private var activeFilter = RecordingFilter.ALL
     private var allItems: List<RecordingItem> = emptyList()
 
     // Shared views
@@ -67,6 +68,7 @@ class MainActivity : Activity(), RecordingService.Listener {
     private lateinit var markBtn: LinearLayout
 
     // Library screen views
+    private lateinit var filterRow: LinearLayout
     private lateinit var librarySummary: TextView
     private lateinit var libraryList: LinearLayout
 
@@ -348,6 +350,15 @@ class MainActivity : Activity(), RecordingService.Listener {
             bottomMargin = SahlUi.dp(this@MainActivity, 10)
         })
 
+        // Filter chips row: All, Starred, Work, Meetings, Personal
+        val filterScroll = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        filterRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        filterScroll.addView(filterRow)
+        page.addView(filterScroll, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            bottomMargin = SahlUi.dp(this@MainActivity, 10)
+        })
+        renderFilterChips()
+
         librarySummary = SahlUi.label(this, "", p, 12.5f, bold = true, color = p.muted).apply {
             setPadding(SahlUi.dp(this@MainActivity, 4), 0, SahlUi.dp(this@MainActivity, 4), SahlUi.dp(this@MainActivity, 8))
         }
@@ -455,6 +466,7 @@ class MainActivity : Activity(), RecordingService.Listener {
     }
 
     private fun handlePrimaryTap() {
+        primaryBtn.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
         when (RecordingService.currentSnapshot.state) {
             RecordingService.State.IDLE -> {
                 if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -475,6 +487,7 @@ class MainActivity : Activity(), RecordingService.Listener {
 
     private fun handleMarkTap() {
         if (RecordingService.currentSnapshot.state == RecordingService.State.IDLE) return
+        markBtn.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
         val elapsedStr = TimeFormatter.formatBookmark(RecordingService.currentSnapshot.elapsedMs, SahlUi.numeralStylePref(this))
         RecordingService.mark(this, null)
         SahlUi.toast(contentFrame, getString(R.string.bookmark_added, elapsedStr))
@@ -598,6 +611,33 @@ class MainActivity : Activity(), RecordingService.Listener {
         waveformView.reset()
     }
 
+    private fun renderFilterChips() {
+        filterRow.removeAllViews()
+        val chips = listOf(
+            Triple(RecordingFilter.ALL, R.string.filter_all, 0),
+            Triple(RecordingFilter.STARRED, R.string.filter_starred, R.drawable.ic_star),
+            Triple(RecordingFilter.WORK, R.string.category_work, 0),
+            Triple(RecordingFilter.MEETINGS, R.string.category_meetings, 0),
+            Triple(RecordingFilter.PERSONAL, R.string.category_personal, 0),
+        )
+        chips.forEachIndexed { idx, (filter, labelRes, iconRes) ->
+            val chip = SahlUi.chip(
+                ctx = this,
+                text = getString(labelRes),
+                p = p,
+                selected = activeFilter == filter,
+                iconRes = iconRes,
+            ) {
+                activeFilter = filter
+                renderFilterChips()
+                renderLibraryList()
+            }
+            filterRow.addView(chip, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                if (idx > 0) marginStart = SahlUi.dp(this@MainActivity, 8)
+            })
+        }
+    }
+
     private fun refreshLibrary() {
         allItems = RecordingStore.listRecordings(this)
         renderLibraryList()
@@ -618,7 +658,7 @@ class MainActivity : Activity(), RecordingService.Listener {
             )
         }
 
-        val filtered = SearchFilter.filter(allItems, searchQuery)
+        val filtered = SearchFilter.filter(allItems, searchQuery, activeFilter)
         if (filtered.isEmpty()) {
             val empty = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -669,7 +709,6 @@ class MainActivity : Activity(), RecordingService.Listener {
 
             // Play circle
             val playCircle = FrameLayout(this).apply {
-                val sz = SahlUi.dp(this@MainActivity, 44)
                 background = SahlUi.oval(p.greenSoft, SahlUi.dp(this@MainActivity, 1), p.greenBorder)
                 addView(SahlUi.icon(this@MainActivity, R.drawable.ic_play, p.green, 22), FrameLayout.LayoutParams(SahlUi.dp(this@MainActivity, 22), SahlUi.dp(this@MainActivity, 22), Gravity.CENTER))
             }
@@ -691,10 +730,18 @@ class MainActivity : Activity(), RecordingService.Listener {
 
             val badges = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             badges.addView(SahlUi.badge(this, TimeFormatter.formatDuration(item.meta.durationMs, style), p, accent = true))
-            badges.addView(
-                SahlUi.badge(this, getString(R.string.bitrate_kbps, NumeralFormatter.format(BitrateHelper.toKbps(item.meta.bitrateBps), style)), p),
-                LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = SahlUi.dp(this@MainActivity, 6) },
-            )
+            val catLabel = SahlUi.categoryLabel(this, item.meta.category)
+            if (catLabel != null) {
+                badges.addView(
+                    SahlUi.badge(this, catLabel, p),
+                    LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = SahlUi.dp(this@MainActivity, 6) },
+                )
+            } else {
+                badges.addView(
+                    SahlUi.badge(this, getString(R.string.bitrate_kbps, NumeralFormatter.format(BitrateHelper.toKbps(item.meta.bitrateBps), style)), p),
+                    LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = SahlUi.dp(this@MainActivity, 6) },
+                )
+            }
             if (item.meta.bookmarks.isNotEmpty()) {
                 val markLabel = if (item.meta.bookmarks.size == 1) {
                     getString(R.string.marks_count_one)
@@ -706,11 +753,33 @@ class MainActivity : Activity(), RecordingService.Listener {
                     LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = SahlUi.dp(this@MainActivity, 6) },
                 )
             }
+            if (item.meta.note.isNotBlank()) {
+                badges.addView(
+                    SahlUi.icon(this, R.drawable.ic_note, p.gold, 14),
+                    LinearLayout.LayoutParams(SahlUi.dp(this@MainActivity, 14), SahlUi.dp(this@MainActivity, 14)).apply {
+                        marginStart = SahlUi.dp(this@MainActivity, 6)
+                        gravity = Gravity.CENTER_VERTICAL
+                    },
+                )
+            }
             col.addView(badges, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = SahlUi.dp(this@MainActivity, 6) })
             card.addView(col, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
 
             card.addView(
-                SahlUi.iconButton(this, R.drawable.ic_more, getString(R.string.more), p, tint = p.muted, sizeDp = 40) {
+                SahlUi.iconButton(
+                    this,
+                    if (item.meta.starred) R.drawable.ic_star else R.drawable.ic_star_outline,
+                    getString(if (item.meta.starred) R.string.action_unstar else R.string.action_star),
+                    p,
+                    tint = if (item.meta.starred) p.gold else p.muted,
+                    sizeDp = 36,
+                ) {
+                    RecordingStore.toggleStarred(this, item.meta.fileName)
+                    refreshLibrary()
+                }
+            )
+            card.addView(
+                SahlUi.iconButton(this, R.drawable.ic_more, getString(R.string.more), p, tint = p.muted, sizeDp = 38) {
                     showItemActions(item)
                 }
             )
@@ -729,8 +798,25 @@ class MainActivity : Activity(), RecordingService.Listener {
                 SahlUi.SheetOption(getString(R.string.play), iconRes = R.drawable.ic_play) {
                     startActivity(Intent(this, PlayerActivity::class.java).putExtra(PlayerActivity.EXTRA_FILE_NAME, item.meta.fileName))
                 },
+                SahlUi.SheetOption(getString(R.string.trim_action), iconRes = R.drawable.ic_trim) {
+                    startActivity(Intent(this, TrimActivity::class.java).putExtra(TrimActivity.EXTRA_FILE_NAME, item.meta.fileName))
+                },
+                SahlUi.SheetOption(getString(R.string.send_to_sahlnotes), iconRes = R.drawable.ic_notes_send, tint = p.green) {
+                    SahlUi.shareToSahlNotes(this, item)
+                },
                 SahlUi.SheetOption(getString(R.string.share), iconRes = R.drawable.ic_share) {
                     shareRecording(item)
+                },
+                SahlUi.SheetOption(getString(R.string.category_choose), iconRes = R.drawable.ic_library) {
+                    showCategorySheet(item)
+                },
+                SahlUi.SheetOption(
+                    getString(if (item.meta.starred) R.string.action_unstar else R.string.action_star),
+                    iconRes = if (item.meta.starred) R.drawable.ic_star else R.drawable.ic_star_outline,
+                    tint = if (item.meta.starred) p.gold else null,
+                ) {
+                    RecordingStore.toggleStarred(this, item.meta.fileName)
+                    refreshLibrary()
                 },
                 SahlUi.SheetOption(getString(R.string.rename), iconRes = R.drawable.ic_edit) {
                     SahlUi.showInputSheet(
@@ -758,6 +844,28 @@ class MainActivity : Activity(), RecordingService.Listener {
                             },
                         ),
                     )
+                },
+            ),
+        )
+    }
+
+    private fun showCategorySheet(item: RecordingItem) {
+        val current = item.meta.category
+        SahlUi.showOptionsSheet(
+            activity = this,
+            title = getString(R.string.category_choose),
+            options = listOf(
+                SahlUi.SheetOption(getString(R.string.category_none), selected = current == RecordingCategory.NONE) {
+                    RecordingStore.updateCategory(this, item.meta.fileName, RecordingCategory.NONE); refreshLibrary()
+                },
+                SahlUi.SheetOption(getString(R.string.category_work), selected = current == RecordingCategory.WORK) {
+                    RecordingStore.updateCategory(this, item.meta.fileName, RecordingCategory.WORK); refreshLibrary()
+                },
+                SahlUi.SheetOption(getString(R.string.category_meetings), selected = current == RecordingCategory.MEETINGS) {
+                    RecordingStore.updateCategory(this, item.meta.fileName, RecordingCategory.MEETINGS); refreshLibrary()
+                },
+                SahlUi.SheetOption(getString(R.string.category_personal), selected = current == RecordingCategory.PERSONAL) {
+                    RecordingStore.updateCategory(this, item.meta.fileName, RecordingCategory.PERSONAL); refreshLibrary()
                 },
             ),
         )

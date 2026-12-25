@@ -30,23 +30,43 @@ class PlayerActivity : Activity() {
     private var player: MediaPlayer? = null
     private var prepared = false
     private var speed = 1.0f
+    private var skipSilence = false
+    private var silentSpans: List<SilenceSkipper.Span> = emptyList()
+    private var abLoop = AbLoopState()
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var titleView: TextView
     private lateinit var metaView: TextView
+    private lateinit var starBtn: ImageView
+    private lateinit var categoryChip: TextView
     private lateinit var scrubber: WaveformScrubberView
     private lateinit var currentTimeView: TextView
     private lateinit var totalTimeView: TextView
     private lateinit var playBtnIcon: ImageView
     private lateinit var speedPill: TextView
+    private lateinit var silencePill: LinearLayout
+    private lateinit var loopPill: LinearLayout
+    private lateinit var noteBodyView: TextView
     private lateinit var bookmarksList: LinearLayout
 
     private val progressTick = object : Runnable {
         override fun run() {
             val mp = player
             if (mp != null && prepared) {
-                val pos = mp.currentPosition.toLong()
+                var pos = mp.currentPosition.toLong()
                 val dur = mp.duration.toLong()
+                if (mp.isPlaying) {
+                    if (abLoop.shouldJumpToStart(pos)) {
+                        pos = abLoop.startMs!!
+                        mp.seekTo(pos.toInt())
+                    } else if (skipSilence) {
+                        val skipTo = SilenceSkipper.skipTargetMs(pos, silentSpans)
+                        if (skipTo != null && skipTo > pos + 150L) {
+                            pos = skipTo
+                            mp.seekTo(pos.toInt())
+                        }
+                    }
+                }
                 val style = SahlUi.numeralStylePref(this@PlayerActivity)
                 currentTimeView.text = TimeFormatter.formatDuration(pos, style)
                 scrubber.setProgress(pos, dur)
@@ -70,11 +90,29 @@ class PlayerActivity : Activity() {
             finish()
             return
         }
+        skipSilence = SahlUi.skipSilencePref(this)
+        silentSpans = SilenceSkipper.findSilentSpans(item!!.meta.peaks, item!!.meta.durationMs)
         SahlUi.edgeToEdge(this)
         buildUi()
         SahlUi.applySystemBarAppearance(this, p)
         SahlUi.applyFont(window)
         initPlayer(item!!)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val fresh = RecordingStore.getRecording(this, fileName)
+        if (fresh != null && item != null && fresh.meta != item!!.meta) {
+            item = fresh
+            silentSpans = SilenceSkipper.findSilentSpans(fresh.meta.peaks, fresh.meta.durationMs)
+            titleView.text = fresh.meta.title
+            refreshStarAndCategory()
+            refreshNoteCard()
+            scrubber.setData(fresh.meta.peaks, fresh.meta.durationMs, fresh.meta.bookmarks)
+            totalTimeView.text = TimeFormatter.formatDuration(fresh.meta.durationMs, SahlUi.numeralStylePref(this))
+            renderBookmarks()
+            initPlayer(fresh)
+        }
     }
 
     private fun buildUi() {
@@ -99,8 +137,25 @@ class PlayerActivity : Activity() {
         header.addView(SahlUi.label(this, getString(R.string.player_title), p, 18f, bold = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
             marginStart = SahlUi.dp(this@PlayerActivity, 6)
         })
-        header.addView(SahlUi.iconButton(this, R.drawable.ic_share, getString(R.string.share), p, tint = p.green) { shareCurrent() })
-        header.addView(SahlUi.iconButton(this, R.drawable.ic_more, getString(R.string.more), p) { showMoreSheet() })
+        starBtn = SahlUi.iconButton(
+            this,
+            if (rec.meta.starred) R.drawable.ic_star else R.drawable.ic_star_outline,
+            getString(if (rec.meta.starred) R.string.action_unstar else R.string.action_star),
+            p,
+            tint = if (rec.meta.starred) p.gold else p.muted,
+            sizeDp = 40,
+        ) {
+            RecordingStore.toggleStarred(this, rec.meta.fileName)?.let {
+                item = it
+                refreshStarAndCategory()
+            }
+        }
+        header.addView(starBtn)
+        header.addView(SahlUi.iconButton(this, R.drawable.ic_trim, getString(R.string.trim_action), p, tint = p.ink, sizeDp = 40) {
+            startActivity(Intent(this, TrimActivity::class.java).putExtra(TrimActivity.EXTRA_FILE_NAME, rec.meta.fileName))
+        })
+        header.addView(SahlUi.iconButton(this, R.drawable.ic_share, getString(R.string.share), p, tint = p.green, sizeDp = 40) { shareCurrent() })
+        header.addView(SahlUi.iconButton(this, R.drawable.ic_more, getString(R.string.more), p, sizeDp = 40) { showMoreSheet() })
         root.addView(header)
 
         val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
@@ -123,7 +178,22 @@ class PlayerActivity : Activity() {
         metaView = SahlUi.label(this, metaLine, p, 12.5f, color = p.muted)
         body.addView(metaView, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             topMargin = SahlUi.dp(this@PlayerActivity, 4)
-            bottomMargin = SahlUi.dp(this@PlayerActivity, 22)
+            bottomMargin = SahlUi.dp(this@PlayerActivity, 8)
+        })
+
+        val catRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        categoryChip = TextView(this).apply {
+            textSize = 12f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(SahlUi.dp(this@PlayerActivity, 12), SahlUi.dp(this@PlayerActivity, 5), SahlUi.dp(this@PlayerActivity, 12), SahlUi.dp(this@PlayerActivity, 5))
+            val r = SahlUi.dp(this@PlayerActivity, 14)
+            background = SahlUi.ripple(SahlUi.shape(p.surface, r, SahlUi.dp(this@PlayerActivity, 1), p.ring), p.green, r)
+            setOnClickListener { showCategorySheet() }
+        }
+        catRow.addView(categoryChip)
+        refreshStarAndCategory()
+        body.addView(catRow, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            bottomMargin = SahlUi.dp(this@PlayerActivity, 18)
         })
 
         // Waveform Scrubber Card
@@ -152,24 +222,35 @@ class PlayerActivity : Activity() {
         card.addView(timeRow, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = SahlUi.dp(this@PlayerActivity, 8) })
         body.addView(card)
 
-        // Speed pill centered
-        val speedRow = LinearLayout(this).apply {
+        // Smart playback pills row: Speed | Skip Silence | A-B Loop
+        val smartRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
         speedPill = TextView(this).apply {
-            text = "${getString(R.string.playback_speed)}: ${PlaybackSpeedHelper.format(speed, style)}"
+            text = PlaybackSpeedHelper.format(speed, style)
             textSize = 13f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(p.green)
-            setPadding(SahlUi.dp(this@PlayerActivity, 16), SahlUi.dp(this@PlayerActivity, 8), SahlUi.dp(this@PlayerActivity, 16), SahlUi.dp(this@PlayerActivity, 8))
+            setPadding(SahlUi.dp(this@PlayerActivity, 14), SahlUi.dp(this@PlayerActivity, 8), SahlUi.dp(this@PlayerActivity, 14), SahlUi.dp(this@PlayerActivity, 8))
             val r = SahlUi.dp(this@PlayerActivity, 16)
             background = SahlUi.ripple(SahlUi.shape(p.greenSoft, r, SahlUi.dp(this@PlayerActivity, 1), p.greenBorder), p.green, r)
             setOnClickListener { cycleSpeed() }
         }
-        speedRow.addView(speedPill)
-        body.addView(speedRow, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
-            topMargin = SahlUi.dp(this@PlayerActivity, 20)
+        silencePill = SahlUi.chip(this, getString(R.string.skip_silence), p, selected = skipSilence, iconRes = R.drawable.ic_silence) {
+            skipSilence = !skipSilence
+            SahlUi.setSkipSilencePref(this, skipSilence)
+            rebuildSmartPills()
+        }
+        loopPill = SahlUi.chip(this, getString(R.string.ab_loop_idle), p, selected = abLoop.isActive, iconRes = R.drawable.ic_loop) {
+            tapAbLoop()
+        }
+        smartRow.addView(speedPill, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginEnd = SahlUi.dp(this@PlayerActivity, 8) })
+        smartRow.addView(silencePill, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginEnd = SahlUi.dp(this@PlayerActivity, 8) })
+        smartRow.addView(loopPill)
+        rebuildSmartPills()
+        body.addView(smartRow, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            topMargin = SahlUi.dp(this@PlayerActivity, 18)
             bottomMargin = SahlUi.dp(this@PlayerActivity, 18)
         })
 
@@ -207,6 +288,35 @@ class PlayerActivity : Activity() {
         )
         body.addView(controls, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
             bottomMargin = SahlUi.dp(this@PlayerActivity, 26)
+        })
+
+        // Attached Notes Card
+        val noteHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        noteHeader.addView(SahlUi.icon(this, R.drawable.ic_note, p.green, 18))
+        noteHeader.addView(SahlUi.label(this, getString(R.string.notes_section), p, 16f, bold = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
+            marginStart = SahlUi.dp(this@PlayerActivity, 8)
+        })
+        noteHeader.addView(SahlUi.iconButton(this, R.drawable.ic_notes_send, getString(R.string.send_to_sahlnotes), p, tint = p.green, bgColor = p.greenSoft, sizeDp = 38) {
+            item?.let { SahlUi.shareToSahlNotes(this, it) }
+        })
+        body.addView(noteHeader, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            bottomMargin = SahlUi.dp(this@PlayerActivity, 8)
+        })
+
+        val noteR = SahlUi.dp(this, 16)
+        noteBodyView = SahlUi.label(this, "", p, 14f, color = p.muted).apply {
+            setPadding(SahlUi.dp(this@PlayerActivity, 14), SahlUi.dp(this@PlayerActivity, 14), SahlUi.dp(this@PlayerActivity, 14), SahlUi.dp(this@PlayerActivity, 14))
+            background = SahlUi.ripple(SahlUi.shape(p.surface, noteR, SahlUi.dp(this@PlayerActivity, 1), p.ring), p.green, noteR)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { promptEditNote() }
+        }
+        refreshNoteCard()
+        body.addView(noteBodyView, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+            bottomMargin = SahlUi.dp(this@PlayerActivity, 22)
         })
 
         // Bookmarks header + add button
@@ -294,7 +404,106 @@ class PlayerActivity : Activity() {
     private fun cycleSpeed() {
         speed = PlaybackSpeedHelper.nextSpeed(speed)
         applySpeed(speed)
-        speedPill.text = "${getString(R.string.playback_speed)}: ${PlaybackSpeedHelper.format(speed, SahlUi.numeralStylePref(this))}"
+        speedPill.text = PlaybackSpeedHelper.format(speed, SahlUi.numeralStylePref(this))
+    }
+
+    private fun tapAbLoop() {
+        val mp = player ?: return
+        if (!prepared) return
+        val dur = mp.duration.toLong()
+        abLoop = abLoop.tapAt(mp.currentPosition.toLong(), dur)
+        scrubber.setAbLoop(abLoop.startMs, abLoop.endMs)
+        rebuildSmartPills()
+    }
+
+    private fun rebuildSmartPills() {
+        val parent = silencePill.parent as? LinearLayout ?: return
+        val idxSilence = parent.indexOfChild(silencePill)
+        val idxLoop = parent.indexOfChild(loopPill)
+        if (idxSilence >= 0) {
+            parent.removeViewAt(idxSilence)
+            silencePill = SahlUi.chip(this, getString(R.string.skip_silence), p, selected = skipSilence, iconRes = R.drawable.ic_silence) {
+                skipSilence = !skipSilence
+                SahlUi.setSkipSilencePref(this, skipSilence)
+                rebuildSmartPills()
+            }
+            parent.addView(silencePill, idxSilence, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+                marginEnd = SahlUi.dp(this@PlayerActivity, 8)
+            })
+        }
+        if (idxLoop >= 0) {
+            val style = SahlUi.numeralStylePref(this)
+            val loopText = when {
+                abLoop.isActive -> "${TimeFormatter.formatBookmark(abLoop.startMs!!, style)}-${TimeFormatter.formatBookmark(abLoop.endMs!!, style)}"
+                abLoop.startMs != null -> getString(R.string.ab_loop_set_b)
+                else -> getString(R.string.ab_loop_idle)
+            }
+            parent.removeViewAt(idxLoop)
+            loopPill = SahlUi.chip(this, loopText, p, selected = abLoop.startMs != null, iconRes = R.drawable.ic_loop) {
+                tapAbLoop()
+            }
+            parent.addView(loopPill, idxLoop, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        }
+    }
+
+    private fun refreshStarAndCategory() {
+        val rec = item ?: return
+        starBtn.setImageResource(if (rec.meta.starred) R.drawable.ic_star else R.drawable.ic_star_outline)
+        starBtn.imageTintList = ColorStateList.valueOf(if (rec.meta.starred) p.gold else p.muted)
+        val catLabel = SahlUi.categoryLabel(this, rec.meta.category)
+        categoryChip.text = catLabel ?: getString(R.string.category_choose)
+        categoryChip.setTextColor(if (catLabel != null) p.green else p.muted)
+    }
+
+    private fun refreshNoteCard() {
+        val rec = item ?: return
+        if (rec.meta.note.isBlank()) {
+            noteBodyView.text = getString(R.string.notes_empty_hint)
+            noteBodyView.setTextColor(p.muted)
+        } else {
+            noteBodyView.text = rec.meta.note
+            noteBodyView.setTextColor(p.ink)
+        }
+    }
+
+    private fun promptEditNote() {
+        val rec = item ?: return
+        SahlUi.showInputSheet(
+            activity = this,
+            title = getString(R.string.notes_section),
+            hint = getString(R.string.notes_input_hint),
+            initialText = rec.meta.note,
+            confirmLabel = getString(R.string.save),
+            multiline = true,
+        ) { text ->
+            RecordingStore.updateNote(this, rec.meta.fileName, text)?.let {
+                item = it
+                refreshNoteCard()
+            }
+        }
+    }
+
+    private fun showCategorySheet() {
+        val rec = item ?: return
+        val current = rec.meta.category
+        SahlUi.showOptionsSheet(
+            activity = this,
+            title = getString(R.string.category_choose),
+            options = listOf(
+                SahlUi.SheetOption(getString(R.string.category_none), selected = current == RecordingCategory.NONE) {
+                    RecordingStore.updateCategory(this, rec.meta.fileName, RecordingCategory.NONE)?.let { item = it; refreshStarAndCategory() }
+                },
+                SahlUi.SheetOption(getString(R.string.category_work), selected = current == RecordingCategory.WORK) {
+                    RecordingStore.updateCategory(this, rec.meta.fileName, RecordingCategory.WORK)?.let { item = it; refreshStarAndCategory() }
+                },
+                SahlUi.SheetOption(getString(R.string.category_meetings), selected = current == RecordingCategory.MEETINGS) {
+                    RecordingStore.updateCategory(this, rec.meta.fileName, RecordingCategory.MEETINGS)?.let { item = it; refreshStarAndCategory() }
+                },
+                SahlUi.SheetOption(getString(R.string.category_personal), selected = current == RecordingCategory.PERSONAL) {
+                    RecordingStore.updateCategory(this, rec.meta.fileName, RecordingCategory.PERSONAL)?.let { item = it; refreshStarAndCategory() }
+                },
+            ),
+        )
     }
 
     private fun applySpeed(newSpeed: Float) {
@@ -408,6 +617,12 @@ class PlayerActivity : Activity() {
             activity = this,
             title = rec.meta.title,
             options = listOf(
+                SahlUi.SheetOption(getString(R.string.trim_action), iconRes = R.drawable.ic_trim) {
+                    startActivity(Intent(this, TrimActivity::class.java).putExtra(TrimActivity.EXTRA_FILE_NAME, rec.meta.fileName))
+                },
+                SahlUi.SheetOption(getString(R.string.send_to_sahlnotes), iconRes = R.drawable.ic_notes_send, tint = p.green) {
+                    SahlUi.shareToSahlNotes(this, rec)
+                },
                 SahlUi.SheetOption(getString(R.string.rename), iconRes = R.drawable.ic_edit) {
                     SahlUi.showInputSheet(
                         activity = this,

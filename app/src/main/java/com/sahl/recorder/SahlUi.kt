@@ -48,6 +48,8 @@ object SahlUi {
     private const val PREF_THEME = "theme"
     private const val PREF_QUALITY = "quality"
     private const val PREF_NUMERALS = "numerals"
+    private const val PREF_ENHANCE = "audio_enhance"
+    private const val PREF_SKIP_SILENCE = "skip_silence"
 
     class Palette(val dark: Boolean) {
         val bg = if (dark) EMERALD_BG else 0xFFF7F5EE.toInt()
@@ -105,6 +107,21 @@ object SahlUi {
         NumeralStyle.fromName(prefs(c).getString(PREF_NUMERALS, null))
     fun setNumeralStylePref(c: Context, s: NumeralStyle) =
         prefs(c).edit().putString(PREF_NUMERALS, s.name).apply()
+
+    fun enhancePref(c: Context): Boolean = prefs(c).getBoolean(PREF_ENHANCE, false)
+    fun setEnhancePref(c: Context, enabled: Boolean) =
+        prefs(c).edit().putBoolean(PREF_ENHANCE, enabled).apply()
+
+    fun skipSilencePref(c: Context): Boolean = prefs(c).getBoolean(PREF_SKIP_SILENCE, false)
+    fun setSkipSilencePref(c: Context, enabled: Boolean) =
+        prefs(c).edit().putBoolean(PREF_SKIP_SILENCE, enabled).apply()
+
+    fun categoryLabel(ctx: Context, category: RecordingCategory): String? = when (category) {
+        RecordingCategory.NONE -> null
+        RecordingCategory.WORK -> ctx.getString(R.string.category_work)
+        RecordingCategory.MEETINGS -> ctx.getString(R.string.category_meetings)
+        RecordingCategory.PERSONAL -> ctx.getString(R.string.category_personal)
+    }
 
     fun localize(base: Context): Context {
         val lang = langPref(base)
@@ -321,6 +338,78 @@ object SahlUi {
         )
     }
 
+    fun chip(
+        ctx: Context,
+        text: String,
+        p: Palette,
+        selected: Boolean,
+        iconRes: Int = 0,
+        onClick: () -> Unit,
+    ): LinearLayout {
+        val r = dp(ctx, 16)
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(ctx, 34)
+            setPadding(dp(ctx, 12), dp(ctx, 5), dp(ctx, 12), dp(ctx, 5))
+            background = ripple(
+                shape(
+                    if (selected) p.greenSoft else Color.TRANSPARENT,
+                    r,
+                    dp(ctx, 1),
+                    if (selected) p.green else p.ring,
+                ),
+                p.green,
+                r,
+            )
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+            if (iconRes != 0) {
+                addView(icon(ctx, iconRes, if (selected) p.green else p.muted, 15))
+                addView(View(ctx), LinearLayout.LayoutParams(dp(ctx, 5), 1))
+            }
+            addView(
+                label(ctx, text, p, 13f, bold = selected, color = if (selected) p.green else p.ink).apply {
+                    isSingleLine = true
+                }
+            )
+        }
+    }
+
+    /** Shares a recording + formatted note & timestamped bookmarks straight to SahlNotes (or chooser fallback). */
+    fun shareToSahlNotes(activity: Activity, item: RecordingItem) {
+        val style = numeralStylePref(activity)
+        val noteText = ShareFormatter.buildNoteText(
+            meta = item.meta,
+            categoryLabel = categoryLabel(activity, item.meta.category),
+            noteHeader = activity.getString(R.string.notes_section),
+            bookmarksHeader = activity.getString(R.string.bookmarks_section),
+            durationLabel = activity.getString(R.string.trim_duration_label),
+            style = style,
+        )
+        val uri = RecordingFileProvider.uriFor(activity.packageName, item.meta.fileName)
+        val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "audio/mp4"
+            putExtra(android.content.Intent.EXTRA_STREAM, uri)
+            putExtra(android.content.Intent.EXTRA_TITLE, item.meta.title)
+            putExtra(android.content.Intent.EXTRA_SUBJECT, item.meta.title)
+            putExtra(android.content.Intent.EXTRA_TEXT, noteText)
+            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            setPackage("com.sahl.notes")
+        }
+        val targetInstalled = intent.resolveActivity(activity.packageManager) != null
+        if (targetInstalled) {
+            runCatching { activity.startActivity(intent) }.onFailure {
+                intent.setPackage(null)
+                activity.startActivity(android.content.Intent.createChooser(intent, activity.getString(R.string.send_to_sahlnotes)))
+            }
+        } else {
+            intent.setPackage(null)
+            activity.startActivity(android.content.Intent.createChooser(intent, activity.getString(R.string.send_to_sahlnotes)))
+        }
+    }
+
     // ------------------------------------------------------------------ custom sheets (zero AlertDialog.Builder)
 
     fun showSheet(
@@ -451,6 +540,7 @@ object SahlUi {
         hint: String,
         initialText: String,
         confirmLabel: String,
+        multiline: Boolean = false,
         onConfirm: (String) -> Unit,
     ): Dialog {
         val p = palette(activity)
@@ -461,7 +551,14 @@ object SahlUi {
             setTextColor(p.ink)
             setHintTextColor(p.muted)
             textSize = 15.5f
-            isSingleLine = true
+            if (multiline) {
+                isSingleLine = false
+                minLines = 3
+                maxLines = 6
+                gravity = Gravity.TOP or Gravity.START
+            } else {
+                isSingleLine = true
+            }
             setPadding(dp(activity, 14), dp(activity, 12), dp(activity, 14), dp(activity, 12))
             background = shape(p.surfaceAlt, dp(activity, 14), dp(activity, 1), p.ring)
         }

@@ -49,6 +49,7 @@ class RecordingService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var recorder: MediaRecorder? = null
+    private var enhancedRecorder: EnhancedAacRecorder? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var state: State = State.IDLE
     private var currentQuality: RecordingQuality = RecordingQuality.HIGH
@@ -66,8 +67,10 @@ class RecordingService : Service() {
             if (state == State.IDLE) return
             val elapsed = currentElapsedMs()
             val normAmp = if (state == State.RECORDING) {
-                val raw = runCatching { recorder?.maxAmplitude ?: 0 }.getOrDefault(0)
-                val normalized = sqrt((raw.coerceIn(0, 32767) / 32767.0)).toFloat().coerceIn(0.05f, 1f)
+                val normalized = enhancedRecorder?.currentAmplitude ?: run {
+                    val raw = runCatching { recorder?.maxAmplitude ?: 0 }.getOrDefault(0)
+                    sqrt((raw.coerceIn(0, 32767) / 32767.0)).toFloat().coerceIn(0.05f, 1f)
+                }
                 amplitudeSamples.add(normalized)
                 if (amplitudeSamples.size > MAX_STORED_SAMPLES) {
                     amplitudeSamples.removeAt(0)
@@ -139,17 +142,36 @@ class RecordingService : Service() {
         lastNotifSec = -1L
 
         try {
-            val mr = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(this) else @Suppress("DEPRECATION") MediaRecorder()
-            mr.setAudioSource(MediaRecorder.AudioSource.MIC)
-            mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-            mr.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-            mr.setAudioChannels(1)
-            mr.setAudioSamplingRate(quality.sampleRateHz)
-            mr.setAudioEncodingBitRate(quality.bitrateBps)
-            mr.setOutputFile(outFile.absolutePath)
-            mr.prepare()
-            mr.start()
-            recorder = mr
+            val useEnhanced = SahlUi.enhancePref(this) && AudioEnhancement.isAnyAvailable()
+            var startedEnhanced = false
+            if (useEnhanced) {
+                startedEnhanced = runCatching {
+                    val er = EnhancedAacRecorder(outFile, quality)
+                    er.start()
+                    enhancedRecorder = er
+                    true
+                }.getOrDefault(false)
+                if (!startedEnhanced) {
+                    enhancedRecorder = null
+                    runCatching { if (outFile.exists()) outFile.delete() }
+                }
+            }
+            if (!startedEnhanced) {
+                val mr = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(this) else @Suppress("DEPRECATION") MediaRecorder()
+                mr.setAudioSource(
+                    if (SahlUi.enhancePref(this)) MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                    else MediaRecorder.AudioSource.MIC
+                )
+                mr.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                mr.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                mr.setAudioChannels(1)
+                mr.setAudioSamplingRate(quality.sampleRateHz)
+                mr.setAudioEncodingBitRate(quality.bitrateBps)
+                mr.setOutputFile(outFile.absolutePath)
+                mr.prepare()
+                mr.start()
+                recorder = mr
+            }
             state = State.RECORDING
             segmentStartElapsed = SystemClock.elapsedRealtime()
             acquireWakeLock()
@@ -178,6 +200,15 @@ class RecordingService : Service() {
     }
 
     private fun pauseRecording() {
+        val er = enhancedRecorder
+        if (er != null) {
+            er.pause()
+            accumulatedMs += (SystemClock.elapsedRealtime() - segmentStartElapsed).coerceAtLeast(0L)
+            state = State.PAUSED
+            updateNotification()
+            dispatchSnapshot(0f)
+            return
+        }
         val mr = recorder ?: return
         runCatching {
             mr.pause()
@@ -189,6 +220,15 @@ class RecordingService : Service() {
     }
 
     private fun resumeRecording() {
+        val er = enhancedRecorder
+        if (er != null) {
+            er.resume()
+            segmentStartElapsed = SystemClock.elapsedRealtime()
+            state = State.RECORDING
+            updateNotification()
+            dispatchSnapshot(0f)
+            return
+        }
         val mr = recorder ?: return
         runCatching {
             mr.resume()
@@ -222,10 +262,18 @@ class RecordingService : Service() {
         val marks = BookmarkHelper.sort(bookmarks.toList())
         val peaks = MetadataCodec.downsamplePeaks(amplitudeSamples.toList(), 72)
 
-        val stoppedCleanly = runCatching {
-            recorder?.stop()
-            true
-        }.getOrDefault(false)
+        val stoppedCleanly = if (enhancedRecorder != null) {
+            runCatching {
+                enhancedRecorder?.stopAndRelease()
+                enhancedRecorder = null
+                true
+            }.getOrDefault(false)
+        } else {
+            runCatching {
+                recorder?.stop()
+                true
+            }.getOrDefault(false)
+        }
 
         releaseRecorder()
         releaseWakeLock()
@@ -271,6 +319,11 @@ class RecordingService : Service() {
     }
 
     private fun releaseRecorder() {
+        val er = enhancedRecorder
+        enhancedRecorder = null
+        if (er != null) {
+            runCatching { er.stopAndRelease() }
+        }
         val mr = recorder
         recorder = null
         if (mr != null) {
@@ -380,9 +433,14 @@ class RecordingService : Service() {
     )
 
     private fun dispatchSnapshot(amp: Float) {
+        val prevState = currentSnapshot.state
         val snap = snapshot(amp)
         currentSnapshot = snap
         listeners.forEach { it.onSnapshot(snap) }
+        if (snap.state != prevState) {
+            SahlRecorderTileService.refresh(this)
+            RecorderWidgetProvider.refreshAll(this)
+        }
     }
 
     private fun dispatchError(message: String) {
