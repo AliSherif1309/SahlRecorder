@@ -99,7 +99,7 @@ class PlayerActivity : Activity() {
         header.addView(SahlUi.label(this, getString(R.string.player_title), p, 18f, bold = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
             marginStart = SahlUi.dp(this@PlayerActivity, 6)
         })
-        header.addView(SahlUi.iconButton(this, R.drawable.ic_share, getString(R.string.share), p, tint = p.gold) { shareCurrent() })
+        header.addView(SahlUi.iconButton(this, R.drawable.ic_share, getString(R.string.share), p, tint = p.green) { shareCurrent() })
         header.addView(SahlUi.iconButton(this, R.drawable.ic_more, getString(R.string.more), p) { showMoreSheet() })
         root.addView(header)
 
@@ -142,7 +142,7 @@ class PlayerActivity : Activity() {
         card.addView(scrubber, LinearLayout.LayoutParams(MATCH_PARENT, SahlUi.dp(this, 128)))
 
         val timeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        currentTimeView = SahlUi.label(this, TimeFormatter.formatDuration(0L, style), p, 13f, bold = true, color = p.gold)
+        currentTimeView = SahlUi.label(this, TimeFormatter.formatDuration(0L, style), p, 13f, bold = true, color = p.green)
         totalTimeView = SahlUi.label(this, TimeFormatter.formatDuration(rec.meta.durationMs, style), p, 13f, color = p.muted).apply {
             gravity = Gravity.END
             textAlignment = View.TEXT_ALIGNMENT_VIEW_END
@@ -161,10 +161,10 @@ class PlayerActivity : Activity() {
             text = "${getString(R.string.playback_speed)}: ${PlaybackSpeedHelper.format(speed, style)}"
             textSize = 13f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(p.gold)
+            setTextColor(p.green)
             setPadding(SahlUi.dp(this@PlayerActivity, 16), SahlUi.dp(this@PlayerActivity, 8), SahlUi.dp(this@PlayerActivity, 16), SahlUi.dp(this@PlayerActivity, 8))
             val r = SahlUi.dp(this@PlayerActivity, 16)
-            background = SahlUi.ripple(SahlUi.shape(p.goldSoft, r, SahlUi.dp(this@PlayerActivity, 1), p.goldBorder), p.gold, r)
+            background = SahlUi.ripple(SahlUi.shape(p.greenSoft, r, SahlUi.dp(this@PlayerActivity, 1), p.greenBorder), p.green, r)
             setOnClickListener { cycleSpeed() }
         }
         speedRow.addView(speedPill)
@@ -185,14 +185,14 @@ class PlayerActivity : Activity() {
         )
         val playBtn = FrameLayout(this).apply {
             val sz = SahlUi.dp(this@PlayerActivity, 74)
-            background = SahlUi.ripple(SahlUi.oval(p.goldFill), p.onGold, sz / 2)
+            background = SahlUi.ripple(SahlUi.oval(p.primaryFill), p.onPrimary, sz / 2)
             isClickable = true
             isFocusable = true
             contentDescription = getString(R.string.play)
             setOnClickListener { togglePlayPause() }
             playBtnIcon = ImageView(this@PlayerActivity).apply {
                 setImageResource(R.drawable.ic_play)
-                imageTintList = ColorStateList.valueOf(p.onGold)
+                imageTintList = ColorStateList.valueOf(p.onPrimary)
             }
             addView(playBtnIcon, FrameLayout.LayoutParams(SahlUi.dp(this@PlayerActivity, 34), SahlUi.dp(this@PlayerActivity, 34), Gravity.CENTER))
         }
@@ -218,7 +218,7 @@ class PlayerActivity : Activity() {
         bmHeader.addView(SahlUi.label(this, getString(R.string.bookmarks_section), p, 16f, bold = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply {
             marginStart = SahlUi.dp(this@PlayerActivity, 8)
         })
-        bmHeader.addView(SahlUi.iconButton(this, R.drawable.ic_add, getString(R.string.add_bookmark_title), p, tint = p.gold, bgColor = p.goldSoft, sizeDp = 38) {
+        bmHeader.addView(SahlUi.iconButton(this, R.drawable.ic_add, getString(R.string.add_bookmark_title), p, tint = p.green, bgColor = p.greenSoft, sizeDp = 38) {
             promptAddBookmarkAtCurrentPosition()
         })
         body.addView(bmHeader, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
@@ -352,12 +352,12 @@ class PlayerActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(SahlUi.dp(this@PlayerActivity, 12), SahlUi.dp(this@PlayerActivity, 10), SahlUi.dp(this@PlayerActivity, 8), SahlUi.dp(this@PlayerActivity, 10))
-                background = SahlUi.ripple(SahlUi.shape(p.surface, r, SahlUi.dp(this@PlayerActivity, 1), p.ring), p.gold, r)
+                background = SahlUi.ripple(SahlUi.shape(p.surface, r, SahlUi.dp(this@PlayerActivity, 1), p.ring), p.green, r)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { seekTo(bm.positionMs) }
             }
-            row.addView(SahlUi.badge(this, TimeFormatter.formatBookmark(bm.positionMs, style), p, gold = true))
+            row.addView(SahlUi.badge(this, TimeFormatter.formatBookmark(bm.positionMs, style), p, accent = true))
             row.addView(SahlUi.label(this, bm.label, p, 14.5f, bold = true).apply {
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
@@ -429,7 +429,7 @@ class PlayerActivity : Activity() {
                         body = getString(R.string.delete_body, rec.meta.title),
                         actions = listOf(
                             SahlUi.SheetAction(getString(R.string.cancel)),
-                            SahlUi.SheetAction(getString(R.string.delete), goldPrimary = true, danger = true) {
+                            SahlUi.SheetAction(getString(R.string.delete), primary = true, danger = true) {
                                 releasePlayer()
                                 RecordingStore.delete(this, rec.meta.fileName)
                                 finish()

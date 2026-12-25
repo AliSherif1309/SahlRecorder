@@ -173,7 +173,7 @@ class SettingsActivity : Activity() {
 
         // Footer
         content.addView(
-            SahlUi.label(this, getString(R.string.version_label, BuildConfig.VERSION_NAME), p, 13f, bold = true, color = p.gold).apply {
+            SahlUi.label(this, getString(R.string.version_label, BuildConfig.VERSION_NAME), p, 13f, bold = true, color = p.green).apply {
                 gravity = Gravity.CENTER
                 textAlignment = View.TEXT_ALIGNMENT_CENTER
             },
@@ -190,7 +190,7 @@ class SettingsActivity : Activity() {
 
     private fun addSectionTitle(text: String) {
         content.addView(
-            SahlUi.label(this, text, p, 12.5f, bold = true, color = p.gold),
+            SahlUi.label(this, text, p, 12.5f, bold = true, color = p.green),
             LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
                 topMargin = SahlUi.dp(this@SettingsActivity, 16)
                 bottomMargin = SahlUi.dp(this@SettingsActivity, 8)
@@ -204,7 +204,7 @@ class SettingsActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(SahlUi.dp(this@SettingsActivity, 16), SahlUi.dp(this@SettingsActivity, 14), SahlUi.dp(this@SettingsActivity, 16), SahlUi.dp(this@SettingsActivity, 14))
-            background = SahlUi.ripple(SahlUi.shape(p.surface, r, SahlUi.dp(this@SettingsActivity, 1), p.ring), p.gold, r)
+            background = SahlUi.ripple(SahlUi.shape(p.surface, r, SahlUi.dp(this@SettingsActivity, 1), p.ring), p.green, r)
             isClickable = true
             isFocusable = true
             setOnClickListener { onClick() }
@@ -259,7 +259,7 @@ class SettingsActivity : Activity() {
                             SahlUi.SheetAction(getString(R.string.open_release_page)) {
                                 Updater.openPage(this, release)
                             },
-                            SahlUi.SheetAction(getString(R.string.update_download), goldPrimary = true) {
+                            SahlUi.SheetAction(getString(R.string.update_download), primary = true) {
                                 startDownload(release)
                             },
                         ),
@@ -272,7 +272,7 @@ class SettingsActivity : Activity() {
     }
 
     private fun startDownload(release: Updater.Release) {
-        val statusLabel: TextView = SahlUi.label(this, getString(R.string.update_downloading, "0"), p, 14f, color = p.gold)
+        val statusLabel: TextView = SahlUi.label(this, getString(R.string.update_downloading, "0"), p, 14f, color = p.green)
         val dialog = SahlUi.showSheet(this, getString(R.string.update_available_title), customView = statusLabel)
         Updater.download(
             activity = this,
@@ -291,7 +291,7 @@ class SettingsActivity : Activity() {
                         body = getString(R.string.update_download_failed),
                         actions = listOf(
                             SahlUi.SheetAction(getString(R.string.cancel)),
-                            SahlUi.SheetAction(getString(R.string.open_release_page), goldPrimary = true) {
+                            SahlUi.SheetAction(getString(R.string.open_release_page), primary = true) {
                                 Updater.openPage(this, release)
                             },
                         ),

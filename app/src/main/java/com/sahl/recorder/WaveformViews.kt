@@ -11,7 +11,7 @@ import kotlin.math.min
 
 /**
  * Smooth live Canvas amplitude visualizer displayed during active recording.
- * Scrolling bars rendered in Sahl Gold with subtle emerald baseline.
+ * Scrolling bars rendered in Sahl Emerald with subtle baseline.
  */
 class LiveWaveformView(context: Context) : View(context) {
     private val maxBars = 48
@@ -21,20 +21,20 @@ class LiveWaveformView(context: Context) : View(context) {
     private var recording = false
     private var paused = false
 
-    private var activeColor = SahlUi.GOLD
-    private var idleColor = 0xFF1F4B3E.toInt()
-    private var centerLineColor = 0x44E5BC54.toInt()
-    private var pausedColor = 0x88E5BC54.toInt()
+    private var activeColor = SahlUi.EMERALD_LIGHT
+    private var idleColor = SahlUi.EMERALD_BORDER
+    private var centerLineColor = 0x551E8A70.toInt()
+    private var pausedColor = 0x881E8A70.toInt()
 
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val rect = RectF()
 
     fun applyPalette(p: SahlUi.Palette) {
-        activeColor = p.goldFill
+        activeColor = p.green
         idleColor = p.ring
-        centerLineColor = p.goldBorder
-        pausedColor = if (p.dark) 0x88E5BC54.toInt() else 0x88B88922.toInt()
+        centerLineColor = p.greenBorder
+        pausedColor = if (p.dark) 0x881E8A70.toInt() else 0x880B5D4B.toInt()
         invalidate()
     }
 
@@ -108,7 +108,7 @@ class LiveWaveformView(context: Context) : View(context) {
 
 /**
  * Interactive custom Canvas waveform scrubber for playback (zero stock SeekBar).
- * Renders Sahl Gold played bars, bookmark marker pins, and supports tap + drag scrubbing.
+ * Renders Sahl Emerald played bars, subtle Sahl Gold bookmark marker pins, and supports tap + drag scrubbing.
  */
 class WaveformScrubberView(context: Context) : View(context) {
     private var peaks: List<Float> = List(72) { 0.16f }
@@ -117,10 +117,10 @@ class WaveformScrubberView(context: Context) : View(context) {
     private var bookmarks: List<RecordingBookmark> = emptyList()
     private var dragging = false
 
-    private var playedColor = SahlUi.GOLD
-    private var unplayedColor = 0xFF28594B.toInt()
+    private var playedColor = SahlUi.EMERALD_LIGHT
+    private var unplayedColor = 0xFF2B3A35.toInt()
     private var markerColor = SahlUi.GOLD
-    private var thumbColor = 0xFFF7D36A.toInt()
+    private var thumbColor = 0xFFEDEBE4.toInt()
 
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val markerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -130,10 +130,10 @@ class WaveformScrubberView(context: Context) : View(context) {
     var onSeek: ((positionMs: Long, fromUser: Boolean) -> Unit)? = null
 
     fun applyPalette(p: SahlUi.Palette) {
-        playedColor = p.goldFill
-        unplayedColor = if (p.dark) 0xFF235244.toInt() else 0xFFC5CFC9.toInt()
-        markerColor = if (p.dark) 0xFFF7D36A.toInt() else 0xFF0B5D4B.toInt()
-        thumbColor = if (p.dark) 0xFFFFF3CC.toInt() else 0xFF0B5D4B.toInt()
+        playedColor = p.green
+        unplayedColor = p.switchOffTrack
+        markerColor = p.gold
+        thumbColor = if (p.dark) 0xFFEDEBE4.toInt() else 0xFF0B5D4B.toInt()
         invalidate()
     }
 
@@ -238,7 +238,7 @@ class WaveformScrubberView(context: Context) : View(context) {
     }
 }
 
-/** Custom pure-platform Sahl pill toggle switch (zero stock Switch). */
+/** Custom pure-platform Sahl pill toggle switch (zero stock Switch), matching SahlAdhan. */
 class SahlToggleView(context: Context) : View(context) {
     var checked: Boolean = false
         set(value) {
@@ -247,11 +247,12 @@ class SahlToggleView(context: Context) : View(context) {
         }
     var onToggle: ((Boolean) -> Unit)? = null
 
-    private var onTrack = SahlUi.GOLD
-    private var offTrack = 0xFF1F4B3E.toInt()
-    private var thumbOn = SahlUi.EMERALD_BG
-    private var thumbOff = 0xFFD9E0DC.toInt()
+    private var onTrack = SahlUi.EMERALD_LIGHT
+    private var onStroke = SahlUi.GOLD
+    private var offTrack = 0xFF2B3A35.toInt()
+    private val thumbColor = 0xFFFFFFFF.toInt()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val rect = RectF()
 
     init {
@@ -264,10 +265,9 @@ class SahlToggleView(context: Context) : View(context) {
     }
 
     fun applyPalette(p: SahlUi.Palette) {
-        onTrack = p.goldFill
-        offTrack = p.ring
-        thumbOn = p.onGold
-        thumbOff = if (p.dark) 0xFFE9EEEB.toInt() else 0xFFFFFFFF.toInt()
+        onTrack = p.green
+        onStroke = p.gold
+        offTrack = p.switchOffTrack
         invalidate()
     }
 
@@ -280,15 +280,25 @@ class SahlToggleView(context: Context) : View(context) {
         val w = width.toFloat()
         val h = height.toFloat()
         val r = h / 2f
+        val strokeW = SahlUi.dpF(context, 1.5f)
+        paint.style = Paint.Style.FILL
         paint.color = if (checked) onTrack else offTrack
         rect.set(0f, 0f, w, h)
         canvas.drawRoundRect(rect, r, r, paint)
+
+        if (checked) {
+            strokePaint.color = onStroke
+            strokePaint.strokeWidth = strokeW
+            val half = strokeW / 2f
+            rect.set(half, half, w - half, h - half)
+            canvas.drawRoundRect(rect, r - half, r - half, strokePaint)
+        }
 
         val pad = SahlUi.dpF(context, 3.5f)
         val thumbR = (h - pad * 2f) / 2f
         val isRtl = layoutDirection == LAYOUT_DIRECTION_RTL
         val cx = if (checked != isRtl) w - pad - thumbR else pad + thumbR
-        paint.color = if (checked) thumbOn else thumbOff
+        paint.color = thumbColor
         canvas.drawCircle(cx, h / 2f, thumbR, paint)
     }
 }

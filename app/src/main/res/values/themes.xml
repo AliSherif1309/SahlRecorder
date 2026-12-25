@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="SahlTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorPrimary">#1E8A70</item>
-        <item name="android:colorPrimaryDark">#0F1715</item>
-        <item name="android:colorAccent">#E2C25B</item>
-        <item name="android:windowBackground">#0F1715</item>
+    <style name="SahlTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#0B5D4B</item>
+        <item name="android:colorPrimaryDark">#F7F5EE</item>
+        <item name="android:colorAccent">#D4AF37</item>
+        <item name="android:windowBackground">#F7F5EE</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>

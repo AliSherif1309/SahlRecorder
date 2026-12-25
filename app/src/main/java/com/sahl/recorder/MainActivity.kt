@@ -126,10 +126,10 @@ class MainActivity : Activity(), RecordingService.Listener {
         qualityPill = TextView(this).apply {
             textSize = 12f
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(p.gold)
+            setTextColor(p.green)
             setPadding(SahlUi.dp(this@MainActivity, 12), SahlUi.dp(this@MainActivity, 6), SahlUi.dp(this@MainActivity, 12), SahlUi.dp(this@MainActivity, 6))
             val r = SahlUi.dp(this@MainActivity, 14)
-            background = SahlUi.ripple(SahlUi.shape(p.goldSoft, r, SahlUi.dp(this@MainActivity, 1), p.goldBorder), p.gold, r)
+            background = SahlUi.ripple(SahlUi.shape(p.greenSoft, r, SahlUi.dp(this@MainActivity, 1), p.greenBorder), p.green, r)
             setOnClickListener { showQualityPicker() }
         }
         refreshQualityPill()
@@ -213,7 +213,7 @@ class MainActivity : Activity(), RecordingService.Listener {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
         }
-        activeMarksTitle = SahlUi.label(this, "", p, 12.5f, bold = true, color = p.gold).apply {
+        activeMarksTitle = SahlUi.label(this, "", p, 12.5f, bold = true, color = p.green).apply {
             setPadding(SahlUi.dp(this@MainActivity, 4), 0, SahlUi.dp(this@MainActivity, 4), SahlUi.dp(this@MainActivity, 6))
         }
         activeMarksContainer.addView(activeMarksTitle)
@@ -242,7 +242,7 @@ class MainActivity : Activity(), RecordingService.Listener {
             gravity = Gravity.CENTER
         }
 
-        markBtn = buildSideActionButton(R.drawable.ic_bookmark, getString(R.string.action_mark), goldAccent = true) {
+        markBtn = buildSideActionButton(R.drawable.ic_bookmark, getString(R.string.action_mark), accent = true) {
             handleMarkTap()
         }
         markBtn.alpha = 0.35f
@@ -251,14 +251,14 @@ class MainActivity : Activity(), RecordingService.Listener {
 
         primaryBtn = FrameLayout(this).apply {
             val sz = SahlUi.dp(this@MainActivity, 82)
-            background = SahlUi.ripple(SahlUi.oval(p.goldFill), p.onGold, sz / 2)
+            background = SahlUi.ripple(SahlUi.oval(p.primaryFill), p.onPrimary, sz / 2)
             isClickable = true
             isFocusable = true
             contentDescription = getString(R.string.action_record)
             setOnClickListener { handlePrimaryTap() }
             primaryBtnIcon = ImageView(this@MainActivity).apply {
                 setImageResource(R.drawable.ic_mic)
-                imageTintList = ColorStateList.valueOf(p.onGold)
+                imageTintList = ColorStateList.valueOf(p.onPrimary)
             }
             addView(primaryBtnIcon, FrameLayout.LayoutParams(SahlUi.dp(this@MainActivity, 36), SahlUi.dp(this@MainActivity, 36), Gravity.CENTER))
         }
@@ -267,7 +267,7 @@ class MainActivity : Activity(), RecordingService.Listener {
             marginEnd = SahlUi.dp(this@MainActivity, 28)
         })
 
-        stopBtn = buildSideActionButton(R.drawable.ic_stop, getString(R.string.action_stop), goldAccent = false) {
+        stopBtn = buildSideActionButton(R.drawable.ic_stop, getString(R.string.action_stop), accent = false) {
             RecordingService.stop(this)
         }
         stopBtn.alpha = 0.35f
@@ -281,7 +281,7 @@ class MainActivity : Activity(), RecordingService.Listener {
         return page
     }
 
-    private fun buildSideActionButton(iconRes: Int, labelText: String, goldAccent: Boolean, onClick: () -> Unit): LinearLayout {
+    private fun buildSideActionButton(iconRes: Int, labelText: String, accent: Boolean, onClick: () -> Unit): LinearLayout {
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -293,14 +293,14 @@ class MainActivity : Activity(), RecordingService.Listener {
             val sz = SahlUi.dp(this@MainActivity, 54)
             background = SahlUi.ripple(
                 SahlUi.oval(
-                    if (goldAccent) p.goldSoft else p.redSoft,
+                    if (accent) p.greenSoft else p.redSoft,
                     SahlUi.dp(this@MainActivity, 1),
-                    if (goldAccent) p.goldBorder else 0x55E05A5A,
+                    if (accent) p.greenBorder else 0x55E05A5A,
                 ),
-                if (goldAccent) p.gold else p.red,
+                if (accent) p.green else p.red,
                 sz / 2,
             )
-            addView(SahlUi.icon(this@MainActivity, iconRes, if (goldAccent) p.gold else p.red, 22), FrameLayout.LayoutParams(SahlUi.dp(this@MainActivity, 22), SahlUi.dp(this@MainActivity, 22), Gravity.CENTER))
+            addView(SahlUi.icon(this@MainActivity, iconRes, if (accent) p.green else p.red, 22), FrameLayout.LayoutParams(SahlUi.dp(this@MainActivity, 22), SahlUi.dp(this@MainActivity, 22), Gravity.CENTER))
         }
         col.addView(circle, LinearLayout.LayoutParams(SahlUi.dp(this, 54), SahlUi.dp(this, 54)))
         col.addView(SahlUi.label(this, labelText, p, 12f, bold = true, color = p.muted).apply {
@@ -378,10 +378,10 @@ class MainActivity : Activity(), RecordingService.Listener {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(SahlUi.dp(this@MainActivity, 18), SahlUi.dp(this@MainActivity, 10), SahlUi.dp(this@MainActivity, 18), SahlUi.dp(this@MainActivity, 10))
-            background = SahlUi.ripple(null, p.gold, r)
+            background = SahlUi.ripple(null, p.green, r)
             setOnClickListener { switchTab(Tab.RECORD) }
-            tabRecordIcon = SahlUi.icon(this@MainActivity, R.drawable.ic_mic, p.gold, 20)
-            tabRecordLabel = SahlUi.label(this@MainActivity, getString(R.string.tab_record), p, 14f, bold = true, color = p.gold)
+            tabRecordIcon = SahlUi.icon(this@MainActivity, R.drawable.ic_mic, p.green, 20)
+            tabRecordLabel = SahlUi.label(this@MainActivity, getString(R.string.tab_record), p, 14f, bold = true, color = p.green)
             addView(tabRecordIcon)
             addView(tabRecordLabel, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = SahlUi.dp(this@MainActivity, 8) })
         }
@@ -389,7 +389,7 @@ class MainActivity : Activity(), RecordingService.Listener {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(SahlUi.dp(this@MainActivity, 18), SahlUi.dp(this@MainActivity, 10), SahlUi.dp(this@MainActivity, 18), SahlUi.dp(this@MainActivity, 10))
-            background = SahlUi.ripple(null, p.gold, r)
+            background = SahlUi.ripple(null, p.green, r)
             setOnClickListener { switchTab(Tab.LIBRARY) }
             tabLibraryIcon = SahlUi.icon(this@MainActivity, R.drawable.ic_library, p.muted, 20)
             tabLibraryLabel = SahlUi.label(this@MainActivity, getString(R.string.tab_library), p, 14f, bold = true, color = p.muted)
@@ -487,7 +487,7 @@ class MainActivity : Activity(), RecordingService.Listener {
             body = getString(R.string.perm_mic_body),
             actions = listOf(
                 SahlUi.SheetAction(getString(R.string.cancel)),
-                SahlUi.SheetAction(getString(R.string.perm_mic_grant), goldPrimary = true) {
+                SahlUi.SheetAction(getString(R.string.perm_mic_grant), primary = true) {
                     requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
                 },
             ),
@@ -507,7 +507,7 @@ class MainActivity : Activity(), RecordingService.Listener {
                     body = getString(R.string.perm_mic_body),
                     actions = listOf(
                         SahlUi.SheetAction(getString(R.string.cancel)),
-                        SahlUi.SheetAction(getString(R.string.perm_mic_settings), goldPrimary = true) {
+                        SahlUi.SheetAction(getString(R.string.perm_mic_settings), primary = true) {
                             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
                         },
                     ),
@@ -520,11 +520,13 @@ class MainActivity : Activity(), RecordingService.Listener {
         val style = SahlUi.numeralStylePref(this)
         timerText.text = TimeFormatter.formatDuration(snapshot.elapsedMs, style)
 
+        val btnSz = SahlUi.dp(this, 82)
         when (snapshot.state) {
             RecordingService.State.IDLE -> {
                 statusDot.background = SahlUi.oval(p.muted)
                 statusText.text = getString(R.string.status_ready)
                 statusText.setTextColor(p.muted)
+                primaryBtn.background = SahlUi.ripple(SahlUi.oval(p.primaryFill), p.onPrimary, btnSz / 2)
                 primaryBtnIcon.setImageResource(R.drawable.ic_mic)
                 primaryBtn.contentDescription = getString(R.string.action_record)
                 markBtn.isEnabled = false
@@ -539,6 +541,7 @@ class MainActivity : Activity(), RecordingService.Listener {
                 statusDot.background = SahlUi.oval(p.red)
                 statusText.text = getString(R.string.status_recording)
                 statusText.setTextColor(p.red)
+                primaryBtn.background = SahlUi.ripple(SahlUi.oval(p.red), Color.WHITE, btnSz / 2)
                 primaryBtnIcon.setImageResource(R.drawable.ic_pause)
                 primaryBtn.contentDescription = getString(R.string.action_pause)
                 markBtn.isEnabled = true
@@ -554,6 +557,7 @@ class MainActivity : Activity(), RecordingService.Listener {
                 statusDot.background = SahlUi.oval(p.gold)
                 statusText.text = getString(R.string.status_paused)
                 statusText.setTextColor(p.gold)
+                primaryBtn.background = SahlUi.ripple(SahlUi.oval(p.primaryFill), p.onPrimary, btnSz / 2)
                 primaryBtnIcon.setImageResource(R.drawable.ic_play)
                 primaryBtn.contentDescription = getString(R.string.action_resume)
                 markBtn.isEnabled = true
@@ -576,7 +580,7 @@ class MainActivity : Activity(), RecordingService.Listener {
         activeMarksTitle.text = getString(R.string.active_bookmarks, NumeralFormatter.format(marks.size, style))
         activeMarksRow.removeAllViews()
         for (m in marks) {
-            val chip = SahlUi.badge(this, "${TimeFormatter.formatBookmark(m.positionMs, style)} · ${m.label}", p, gold = true)
+            val chip = SahlUi.badge(this, "${TimeFormatter.formatBookmark(m.positionMs, style)} · ${m.label}", p, accent = true)
             activeMarksRow.addView(chip, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
                 marginEnd = SahlUi.dp(this@MainActivity, 8)
             })
@@ -655,7 +659,7 @@ class MainActivity : Activity(), RecordingService.Listener {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(SahlUi.dp(this@MainActivity, 14), SahlUi.dp(this@MainActivity, 12), SahlUi.dp(this@MainActivity, 8), SahlUi.dp(this@MainActivity, 12))
-                background = SahlUi.ripple(SahlUi.shape(p.surface, r, SahlUi.dp(this@MainActivity, 1), p.ring), p.gold, r)
+                background = SahlUi.ripple(SahlUi.shape(p.surface, r, SahlUi.dp(this@MainActivity, 1), p.ring), p.green, r)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
@@ -666,8 +670,8 @@ class MainActivity : Activity(), RecordingService.Listener {
             // Play circle
             val playCircle = FrameLayout(this).apply {
                 val sz = SahlUi.dp(this@MainActivity, 44)
-                background = SahlUi.oval(p.goldSoft, SahlUi.dp(this@MainActivity, 1), p.goldBorder)
-                addView(SahlUi.icon(this@MainActivity, R.drawable.ic_play, p.gold, 22), FrameLayout.LayoutParams(SahlUi.dp(this@MainActivity, 22), SahlUi.dp(this@MainActivity, 22), Gravity.CENTER))
+                background = SahlUi.oval(p.greenSoft, SahlUi.dp(this@MainActivity, 1), p.greenBorder)
+                addView(SahlUi.icon(this@MainActivity, R.drawable.ic_play, p.green, 22), FrameLayout.LayoutParams(SahlUi.dp(this@MainActivity, 22), SahlUi.dp(this@MainActivity, 22), Gravity.CENTER))
             }
             card.addView(playCircle, LinearLayout.LayoutParams(SahlUi.dp(this, 44), SahlUi.dp(this, 44)).apply {
                 marginEnd = SahlUi.dp(this@MainActivity, 12)
@@ -686,7 +690,7 @@ class MainActivity : Activity(), RecordingService.Listener {
             }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = SahlUi.dp(this@MainActivity, 2) })
 
             val badges = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            badges.addView(SahlUi.badge(this, TimeFormatter.formatDuration(item.meta.durationMs, style), p, gold = true))
+            badges.addView(SahlUi.badge(this, TimeFormatter.formatDuration(item.meta.durationMs, style), p, accent = true))
             badges.addView(
                 SahlUi.badge(this, getString(R.string.bitrate_kbps, NumeralFormatter.format(BitrateHelper.toKbps(item.meta.bitrateBps), style)), p),
                 LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = SahlUi.dp(this@MainActivity, 6) },
@@ -698,7 +702,7 @@ class MainActivity : Activity(), RecordingService.Listener {
                     getString(R.string.marks_count, NumeralFormatter.format(item.meta.bookmarks.size, style))
                 }
                 badges.addView(
-                    SahlUi.badge(this, markLabel, p, gold = true),
+                    SahlUi.badge(this, markLabel, p, accent = true),
                     LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = SahlUi.dp(this@MainActivity, 6) },
                 )
             }
@@ -747,7 +751,7 @@ class MainActivity : Activity(), RecordingService.Listener {
                         body = getString(R.string.delete_body, item.meta.title),
                         actions = listOf(
                             SahlUi.SheetAction(getString(R.string.cancel)),
-                            SahlUi.SheetAction(getString(R.string.delete), goldPrimary = true, danger = true) {
+                            SahlUi.SheetAction(getString(R.string.delete), primary = true, danger = true) {
                                 RecordingStore.delete(this, item.meta.fileName)
                                 SahlUi.toast(contentFrame, getString(R.string.deleted_toast))
                                 refreshLibrary()
