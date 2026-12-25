@@ -30,8 +30,8 @@ import java.util.Locale
 
 /**
  * Sahl UI kit for Sahl Recorder: 100% pure platform Views (no AndroidX / Material,
- * no AlertDialog.Builder, no stock Switch/SeekBar). Dark Emerald (#091E18 / #0E2A22)
- * and Sahl Gold (#E5BC54) palette matching SahlTasks.
+ * no AlertDialog.Builder, no stock Switch/SeekBar). Canonical Classic SahlOS palette
+ * (#0F1715 / #18221F / #1E8A70 with #E2C25B micro-accents) matching SahlAdhan & SahlTasks.
  */
 object SahlUi {
     const val EMERALD_BG = 0xFF0F1715.toInt()
@@ -39,6 +39,7 @@ object SahlUi {
     const val EMERALD_ELEVATED = 0xFF1E2925.toInt()
     const val EMERALD_BORDER = 0xFF2A3531.toInt()
     const val EMERALD_LIGHT = 0xFF1E8A70.toInt()
+    const val EMERALD_DARK = 0xFF0A2A23.toInt()
     const val GOLD = 0xFFE2C25B.toInt()
     const val RECORD_RED = 0xFFE05A5A.toInt()
 
@@ -49,26 +50,28 @@ object SahlUi {
     private const val PREF_NUMERALS = "numerals"
 
     class Palette(val dark: Boolean) {
-        val bg = if (dark) EMERALD_BG else 0xFFF4F1EA.toInt()
+        val bg = if (dark) EMERALD_BG else 0xFFF7F5EE.toInt()
         val surface = if (dark) EMERALD_CARD else 0xFFFFFFFF.toInt()
         val surfaceAlt = if (dark) EMERALD_ELEVATED else 0xFFF9F7F2.toInt()
         val ring = if (dark) EMERALD_BORDER else 0xFFDDD8CC.toInt()
-        val ink = if (dark) 0xFFEDEBE4.toInt() else 0xFF142420.toInt()
-        val muted = if (dark) 0xFF9BA8A3.toInt() else 0xFF5F6E69.toInt()
+        val ink = if (dark) 0xFFEDEBE4.toInt() else 0xFF1B2A26.toInt()
+        val muted = if (dark) 0xFF9BA8A3.toInt() else 0xFF5E6B66.toInt()
         val green = if (dark) EMERALD_LIGHT else 0xFF0B5D4B.toInt()
+        val emeraldDark = if (dark) EMERALD_DARK else 0xFF073D32.toInt()
         val greenSoft = if (dark) 0xFF16342A.toInt() else 0xFFE2F2EA.toInt()
-        val gold = if (dark) GOLD else 0xFFB88922.toInt()
-        val goldFill = GOLD
-        val goldSoft = if (dark) 0xFF3A3015.toInt() else 0xFFFFF4D6.toInt()
-        val goldBorder = if (dark) 0x55E2C25B.toInt() else 0x66B88922.toInt()
+        val greenBorder = if (dark) 0x551E8A70.toInt() else 0x550B5D4B.toInt()
+        val primaryFill = green
+        val onPrimary = Color.WHITE
+        val switchOffTrack = if (dark) 0xFF2B3A35.toInt() else 0xFFD5DCD9.toInt()
+        val gold = if (dark) GOLD else 0xFFD4AF37.toInt()
+        val goldBorder = if (dark) 0x55E2C25B.toInt() else 0x66D4AF37.toInt()
         val red = if (dark) RECORD_RED else 0xFFB23A3A.toInt()
         val redSoft = if (dark) 0xFF331818.toInt() else 0xFFF8E3E3.toInt()
-        val onGold = EMERALD_BG
     }
 
     class SheetAction(
         val label: String,
-        val goldPrimary: Boolean = false,
+        val primary: Boolean = false,
         val danger: Boolean = false,
         val dismiss: Boolean = true,
         val onClick: () -> Unit = {},
@@ -253,7 +256,7 @@ object SahlUi {
         scaleType = ImageView.ScaleType.CENTER
         contentDescription = desc
         val r = dp(ctx, sizeDp / 2)
-        background = ripple(if (bgColor != Color.TRANSPARENT) oval(bgColor) else null, p.gold, r)
+        background = ripple(if (bgColor != Color.TRANSPARENT) oval(bgColor) else null, p.green, r)
         isClickable = true
         isFocusable = true
         setOnClickListener { onClick() }
@@ -264,24 +267,24 @@ object SahlUi {
         ctx: Context,
         text: String,
         p: Palette,
-        goldPrimary: Boolean = false,
+        primary: Boolean = false,
         danger: Boolean = false,
         onClick: () -> Unit,
     ): TextView {
         val r = dp(ctx, 22)
         val fill = when {
-            danger && goldPrimary -> p.red
-            goldPrimary -> p.goldFill
+            danger && primary -> p.red
+            primary -> p.primaryFill
             else -> Color.TRANSPARENT
         }
         val fg = when {
-            danger && goldPrimary -> Color.WHITE
-            goldPrimary -> p.onGold
+            danger && primary -> Color.WHITE
+            primary -> p.onPrimary
             danger -> p.red
-            else -> p.gold
+            else -> p.green
         }
         val strokeColor = when {
-            goldPrimary -> Color.TRANSPARENT
+            primary -> Color.TRANSPARENT
             danger -> p.red
             else -> p.ring
         }
@@ -294,8 +297,8 @@ object SahlUi {
             minHeight = dp(ctx, 44)
             setPadding(dp(ctx, 18), dp(ctx, 10), dp(ctx, 18), dp(ctx, 10))
             background = ripple(
-                shape(fill, r, if (!goldPrimary) dp(ctx, 1) else 0, strokeColor),
-                if (goldPrimary) p.onGold else fg,
+                shape(fill, r, if (!primary) dp(ctx, 1) else 0, strokeColor),
+                if (primary) p.onPrimary else fg,
                 r,
             )
             isClickable = true
@@ -304,17 +307,17 @@ object SahlUi {
         }
     }
 
-    fun badge(ctx: Context, text: String, p: Palette, gold: Boolean = false) = TextView(ctx).apply {
+    fun badge(ctx: Context, text: String, p: Palette, accent: Boolean = false) = TextView(ctx).apply {
         this.text = text
         textSize = 11.5f
         setTypeface(typeface, Typeface.BOLD)
-        setTextColor(if (gold) p.gold else p.muted)
+        setTextColor(if (accent) p.green else p.muted)
         setPadding(dp(ctx, 8), dp(ctx, 3), dp(ctx, 8), dp(ctx, 3))
         background = shape(
-            if (gold) p.goldSoft else p.surfaceAlt,
+            if (accent) p.greenSoft else p.surfaceAlt,
             dp(ctx, 10),
             dp(ctx, 1),
-            if (gold) p.goldBorder else p.ring,
+            if (accent) p.greenBorder else p.ring,
         )
     }
 
@@ -366,7 +369,7 @@ object SahlUi {
                 gravity = Gravity.END or Gravity.CENTER_VERTICAL
             }
             actions.forEachIndexed { idx, act ->
-                val btn = pillButton(activity, act.label, p, goldPrimary = act.goldPrimary, danger = act.danger) {
+                val btn = pillButton(activity, act.label, p, primary = act.primary, danger = act.danger) {
                     if (act.dismiss) dialog.dismiss()
                     act.onClick()
                 }
@@ -409,8 +412,8 @@ object SahlUi {
                 setPadding(dp(activity, 14), dp(activity, 10), dp(activity, 14), dp(activity, 10))
                 val r = dp(activity, 14)
                 background = ripple(
-                    if (opt.selected) shape(p.goldSoft, r, dp(activity, 1), p.goldBorder) else shape(p.surfaceAlt, r),
-                    p.gold,
+                    if (opt.selected) shape(p.greenSoft, r, dp(activity, 1), p.greenBorder) else shape(p.surfaceAlt, r),
+                    p.green,
                     r,
                 )
                 isClickable = true
@@ -421,7 +424,7 @@ object SahlUi {
                 }
             }
             if (opt.iconRes != 0) {
-                row.addView(icon(activity, opt.iconRes, opt.tint ?: if (opt.selected) p.gold else p.muted, 20))
+                row.addView(icon(activity, opt.iconRes, opt.tint ?: if (opt.selected) p.green else p.muted, 20))
                 row.addView(View(activity), LinearLayout.LayoutParams(dp(activity, 12), 1))
             }
             val textCol = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
@@ -431,7 +434,7 @@ object SahlUi {
             }
             row.addView(textCol, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             if (opt.selected) {
-                row.addView(icon(activity, R.drawable.ic_check, p.gold, 20))
+                row.addView(icon(activity, R.drawable.ic_check, p.green, 20))
             }
             list.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
                 bottomMargin = dp(activity, 8)
@@ -468,7 +471,7 @@ object SahlUi {
             customView = input,
             actions = listOf(
                 SheetAction(activity.getString(R.string.cancel)),
-                SheetAction(confirmLabel, goldPrimary = true, onClick = {
+                SheetAction(confirmLabel, primary = true, onClick = {
                     onConfirm(input.text?.toString().orEmpty())
                 }),
             ),
