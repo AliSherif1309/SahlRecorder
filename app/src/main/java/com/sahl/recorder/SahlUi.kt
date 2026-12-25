@@ -34,12 +34,12 @@ import java.util.Locale
  * and Sahl Gold (#E5BC54) palette matching SahlTasks.
  */
 object SahlUi {
-    const val EMERALD_BG = 0xFF091E18.toInt()
-    const val EMERALD_CARD = 0xFF0E2A22.toInt()
-    const val EMERALD_ELEVATED = 0xFF14382E.toInt()
-    const val EMERALD_BORDER = 0xFF1F4B3E.toInt()
+    const val EMERALD_BG = 0xFF0F1715.toInt()
+    const val EMERALD_CARD = 0xFF18221F.toInt()
+    const val EMERALD_ELEVATED = 0xFF1E2925.toInt()
+    const val EMERALD_BORDER = 0xFF2A3531.toInt()
     const val EMERALD_LIGHT = 0xFF1E8A70.toInt()
-    const val GOLD = 0xFFE5BC54.toInt()
+    const val GOLD = 0xFFE2C25B.toInt()
     const val RECORD_RED = 0xFFE05A5A.toInt()
 
     const val PREFS = "sahl_recorder"
@@ -53,14 +53,14 @@ object SahlUi {
         val surface = if (dark) EMERALD_CARD else 0xFFFFFFFF.toInt()
         val surfaceAlt = if (dark) EMERALD_ELEVATED else 0xFFF9F7F2.toInt()
         val ring = if (dark) EMERALD_BORDER else 0xFFDDD8CC.toInt()
-        val ink = if (dark) 0xFFF3EFE6.toInt() else 0xFF142420.toInt()
-        val muted = if (dark) 0xFF93ADA5.toInt() else 0xFF5F6E69.toInt()
+        val ink = if (dark) 0xFFEDEBE4.toInt() else 0xFF142420.toInt()
+        val muted = if (dark) 0xFF9BA8A3.toInt() else 0xFF5F6E69.toInt()
         val green = if (dark) EMERALD_LIGHT else 0xFF0B5D4B.toInt()
-        val greenSoft = if (dark) 0xFF12362B.toInt() else 0xFFE2F2EA.toInt()
+        val greenSoft = if (dark) 0xFF16342A.toInt() else 0xFFE2F2EA.toInt()
         val gold = if (dark) GOLD else 0xFFB88922.toInt()
         val goldFill = GOLD
-        val goldSoft = if (dark) 0xFF2D2712.toInt() else 0xFFFFF4D6.toInt()
-        val goldBorder = if (dark) 0x55E5BC54.toInt() else 0x66B88922.toInt()
+        val goldSoft = if (dark) 0xFF3A3015.toInt() else 0xFFFFF4D6.toInt()
+        val goldBorder = if (dark) 0x55E2C25B.toInt() else 0x66B88922.toInt()
         val red = if (dark) RECORD_RED else 0xFFB23A3A.toInt()
         val redSoft = if (dark) 0xFF331818.toInt() else 0xFFF8E3E3.toInt()
         val onGold = EMERALD_BG

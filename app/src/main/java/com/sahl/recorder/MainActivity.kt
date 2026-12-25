@@ -409,14 +409,14 @@ class MainActivity : Activity(), RecordingService.Listener {
         val r = SahlUi.dp(this, 18)
 
         val recActive = tab == Tab.RECORD
-        tabRecordBtn.background = SahlUi.ripple(if (recActive) SahlUi.shape(p.goldSoft, r, SahlUi.dp(this, 1), p.goldBorder) else null, p.gold, r)
-        tabRecordIcon.imageTintList = ColorStateList.valueOf(if (recActive) p.gold else p.muted)
-        tabRecordLabel.setTextColor(if (recActive) p.gold else p.muted)
+        tabRecordBtn.background = SahlUi.ripple(if (recActive) SahlUi.shape(p.greenSoft, r) else null, p.green, r)
+        tabRecordIcon.imageTintList = ColorStateList.valueOf(if (recActive) p.green else p.muted)
+        tabRecordLabel.setTextColor(if (recActive) p.green else p.muted)
 
         val libActive = tab == Tab.LIBRARY
-        tabLibraryBtn.background = SahlUi.ripple(if (libActive) SahlUi.shape(p.goldSoft, r, SahlUi.dp(this, 1), p.goldBorder) else null, p.gold, r)
-        tabLibraryIcon.imageTintList = ColorStateList.valueOf(if (libActive) p.gold else p.muted)
-        tabLibraryLabel.setTextColor(if (libActive) p.gold else p.muted)
+        tabLibraryBtn.background = SahlUi.ripple(if (libActive) SahlUi.shape(p.greenSoft, r) else null, p.green, r)
+        tabLibraryIcon.imageTintList = ColorStateList.valueOf(if (libActive) p.green else p.muted)
+        tabLibraryLabel.setTextColor(if (libActive) p.green else p.muted)
 
         if (libActive) refreshLibrary()
     }
